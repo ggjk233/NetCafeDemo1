@@ -1,0 +1,186 @@
+﻿using System.Collections;
+using UnityEngine;
+using UnityEngine.AI; // 引入AI命名空间，控制NavMeshAgent
+
+[RequireComponent(typeof(Rigidbody))]
+public class AIGetKicked : MonoBehaviour, IKickable
+{
+    private Rigidbody rb;
+    private NavMeshAgent agent;
+    private Animator animator;
+
+    private RagdollController ragdoll;
+    private AIBrain brain;
+
+    [Header("物理碰撞受击设置")]
+    public float crashSpeedThreshold = 4f; // 相对速度阈值：大于才算被撞
+    public float crashForceMultiplier = 1.5f; // 修正参数，用来放大撞击力
+    [Header("起身相关参数")]
+    public float recoveryTime = 3f; // 安静躺满多少秒才复活
+    public float recoveryVelocityThreshold = 0.5f; // 速度低于多少才算安静
+
+    private void Awake()
+    {
+        rb = GetComponent<Rigidbody>();
+        agent = GetComponent<NavMeshAgent>();
+        animator = GetComponent<Animator>();
+        brain = GetComponent<AIBrain>();
+
+        ragdoll = GetComponentInChildren<RagdollController>();
+
+        // 确保一开始是正常的站立走路状态
+        ResetPhysicsState();
+    }
+
+    /// <summary>
+    /// 被击飞的核心方法 (供任何物体调用，严格执行传入的参数)
+    /// </summary>
+    /// <param name="kickDir">受力方向 (由发起者决定是否带有向上的角度)</param>
+    /// <param name="force">受力大小</param>
+    public void GetKicked(Vector3 kickDir, float force)
+    {
+        // 1. 关闭寻路代理和动画状态机，剥夺它对坐标的控制权
+        if (agent != null) agent.enabled = false;
+        if (animator != null) animator.enabled = false;
+
+        if (brain != null) brain.ChangeState(AIBrain.CustomerState.Stunned); // 切换状态机为 Stunned
+
+        // 2. 触发布娃娃
+        if (ragdoll != null)
+        {
+            ragdoll.ToggleRagdoll(true);
+
+            // 把推力直接交给布娃娃内部的核心骨骼！
+            Vector3 applyDir = kickDir.normalized;
+            ragdoll.ApplyImpact(applyDir * force);
+        }
+
+        // (测试用) 3秒后自动复活，方便你连续测试踢飞效果
+        StartCoroutine(SmartRecovery());
+    }
+
+    private void OnCollisionEnter(Collision collision)// 判断相撞是否会触发被击飞
+    {
+        // 如果自己已经被踢飞了，就不重复检测了
+        if (animator != null && !animator.enabled) return;
+
+        // 1. 获取那个“速度被清零前”的真实相对速度向量！
+        Vector3 impactVelocity = collision.relativeVelocity;
+
+        // 2. 只有速度够快（大于阈值），才视为有效撞击（防平时走路挤压）
+        if (impactVelocity.magnitude > crashSpeedThreshold)
+        {
+            // 3. 提取撞击我们的那个肢体/箱子的质量
+            float hitMass = 1f;
+            if (collision.rigidbody != null)
+            {
+                hitMass = collision.rigidbody.mass;
+            }
+
+            // 4. 核心公式：力度 = 相对速度 × 质量 × 修正参数
+            float finalForce = impactVelocity.magnitude * hitMass * crashForceMultiplier;
+
+            // 5. 核心方向：直接取相对速度的方向，不需要算任何角度！
+            // 因为是从肇事者砸向受害者，所以方向是 impactVelocity 的同向
+            Vector3 finalDir = impactVelocity.normalized;
+            // （可选）加一点上挑的力，让翻滚更好看
+            finalDir += new Vector3(0, 0.2f, 0);
+
+            // 6. 执行受击起飞！
+            GetKicked(finalDir.normalized, finalForce);
+
+            Debug.Log($"发生车祸！部位质量:{hitMass}, 相对速度:{impactVelocity.magnitude}, 最终获得推力:{finalForce}");
+        }
+    }
+
+    private IEnumerator SmartRecovery()
+    {
+        Rigidbody hipsRb = null;
+        NavMeshObstacle hipsObstacle = null;
+
+        if (ragdoll != null)
+        {
+            hipsRb = ragdoll.GetHipsRigidbody();
+            if (hipsRb != null)
+            {
+                // 获取骨盆身上的路障组件
+                hipsObstacle = hipsRb.GetComponent<NavMeshObstacle>();
+            }
+        }
+
+        // 如果没有骨盆刚体，退化为死等 3 秒（防错机制）
+        if (hipsRb == null)
+        {
+            yield return new WaitForSeconds(3f);
+        }
+        else
+        {
+            float restTimer = 0f;
+            float requiredRestTime = recoveryTime; // 必须安静躺满 recoveryTime 秒
+            float velocityThreshold = recoveryVelocityThreshold; // 速度低于 recoveryVelocityThreshold 视为“安静”
+
+            while (restTimer < requiredRestTime)
+            {
+                // 如果骨盆的速度依然很快（在飞、在滚、在被别人挤）
+                if (hipsRb.velocity.magnitude > velocityThreshold)
+                {
+                    restTimer = 0f; // 倒计时无情归零
+
+                    // 只要不是安静状态，立刻关掉路障，避免疯狂雕刻卡顿
+                    if (hipsObstacle != null && hipsObstacle.enabled)
+                    {
+                        hipsObstacle.enabled = false;
+                    }
+                }
+                else
+                {
+                    restTimer += Time.deltaTime; // 累加安静的时间
+
+                    // 逻辑：躺稳了，瞬间开启路障，逼迫后面排队的人绕路
+                    if (hipsObstacle != null && !hipsObstacle.enabled)
+                    {
+                        hipsObstacle.enabled = true;
+                    }
+                }
+
+                yield return null; // 等待下一帧
+            }
+        }
+        // ==== 此时，他已经安静地躺满 3 秒了 ====
+
+        // 在恢复之前，把最外层父物体（胶囊体）强行瞬移到布娃娃骨盆目前所在的位置
+        if (hipsRb != null)
+        {
+            Vector3 finalPos = hipsRb.position;
+            // 保持 Y 轴在合理范围，NavMeshAgent 开启时会自动贴地
+            transform.position = new Vector3(finalPos.x, transform.position.y, finalPos.z);
+        }
+
+        // 瞬间扶正身体（防止复活后歪歪扭扭）
+        transform.rotation = Quaternion.identity;
+
+        // 恢复动画机和日常物理状态
+        if (animator != null) animator.enabled = true;
+        if (ragdoll != null) ragdoll.ToggleRagdoll(false);
+
+        if (brain != null) brain.ChangeState(brain.stateBeforeStun); // 切换状态机为之前的状态
+
+        // 【收尾】：站起来了，关掉路障
+        if (hipsObstacle != null) hipsObstacle.enabled = false;
+
+        ResetPhysicsState();
+    }
+
+    // 封装好恢复默认状态的方法
+    private void ResetPhysicsState()
+    {
+        if (agent != null) agent.enabled = true;
+
+        // 重新锁定X和Z轴，保证走路时不摔倒
+        rb.constraints = RigidbodyConstraints.FreezeRotation;
+
+        // 确保Y轴没有乱飞
+        rb.velocity = Vector3.zero;
+        rb.angularVelocity = Vector3.zero;
+    }
+}
