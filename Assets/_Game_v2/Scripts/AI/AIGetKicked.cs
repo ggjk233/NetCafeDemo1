@@ -11,6 +11,7 @@ public class AIGetKicked : MonoBehaviour, IKickable
 
     private RagdollController ragdoll;
     private AIBrain brain;
+    private AIPatience patience;
 
     [Header("物理碰撞受击设置")]
     public float crashSpeedThreshold = 4f; // 相对速度阈值：大于才算被撞
@@ -18,6 +19,8 @@ public class AIGetKicked : MonoBehaviour, IKickable
     [Header("起身相关参数")]
     public float recoveryTime = 3f; // 安静躺满多少秒才复活
     public float recoveryVelocityThreshold = 0.5f; // 速度低于多少才算安静
+    [Header("功能联动相关参数")]
+    public float patienceDecreaseOnKick = 30f; // 被踢飞时，耐心值减少的值
 
     private void Awake()
     {
@@ -25,6 +28,7 @@ public class AIGetKicked : MonoBehaviour, IKickable
         agent = GetComponent<NavMeshAgent>();
         animator = GetComponent<Animator>();
         brain = GetComponent<AIBrain>();
+        patience = GetComponent<AIPatience>();
 
         ragdoll = GetComponentInChildren<RagdollController>();
 
@@ -44,6 +48,7 @@ public class AIGetKicked : MonoBehaviour, IKickable
         if (animator != null) animator.enabled = false;
 
         if (brain != null) brain.ChangeState(AIBrain.CustomerState.Stunned); // 切换状态机为 Stunned
+        if (patience != null) patience.ReducePatience(patienceDecreaseOnKick); // 扣耐心值
 
         // 2. 触发布娃娃
         if (ragdoll != null)

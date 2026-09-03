@@ -199,6 +199,10 @@ public class AIBrain : MonoBehaviour
             }
             uiController.ChangeState(AIUIState.WaitingForRepair);
         }// 进入等待修理状态时发现电脑已经修好则直接开始玩
+
+        // 5. 其他脚本联动
+        AIPatience patience = GetComponent<AIPatience>();
+        if (patience != null) patience.ResetStateStayTimer(); // 状态一旦改变，脾气就重置，重新给 X 秒宽容期
     }
 
     public void OnCompleted()
