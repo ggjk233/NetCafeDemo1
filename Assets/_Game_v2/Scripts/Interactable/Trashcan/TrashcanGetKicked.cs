@@ -37,6 +37,16 @@ public class TrashcanGetKicked : MonoBehaviour, IKickable
 
         isKicked = true;
 
+        Outline outline = GetComponent<Outline>();
+        if (outline != null)// 如果桶盖上有Outline组件，则禁用它
+        {
+            outline.enabled = false;
+
+            TrashcanLid.transform.SetParent(null, true);// 将桶盖从垃圾桶中分离出来
+
+            outline.enabled = true; // 重新启用Outline组件
+        }
+
         DG_VFX.DoFadeAndDisable(TrashcanLid, 2f, 2f, false);
     }
 }

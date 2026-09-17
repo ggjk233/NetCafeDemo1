@@ -1,5 +1,4 @@
-﻿using System.Collections;
-using UnityEngine.UI;
+﻿using UnityEngine.UI;
 using UnityEngine;
 using DG.Tweening;
 
@@ -8,6 +7,10 @@ public class AIPatience : MonoBehaviour
     [Header("数值设置")]
     public float maxPatience = 100f;
     public float currentPatience = 100f;
+    [Tooltip("被踢飞时，耐心值减少的值")]
+    public float patienceDecreaseOnKick = 30f;
+    [Tooltip("完成需求时，耐心值增加的值")]
+    public float patienceIncreaseOnFinishNeed = 20f;
 
     [Header("UI 显示设置")]
     [Tooltip("状态不改变多久后开始掉耐心 (秒)")]
@@ -16,18 +19,26 @@ public class AIPatience : MonoBehaviour
     public float decayRate = 5f;
     [Tooltip("耐心停止变化多久后，隐藏UI (秒)")]
     public float uiHideDelay = 3f;
+    [Tooltip("UI显示位置偏移量")]
+    public Vector3 uiOffset = new Vector3(0, -1.2f, 1f);
 
     [Header("UI 组件引用")]
     [Tooltip("负责滑动动画的整体容器 (装有外框和内条)")]
     public RectTransform barContainer;
     [Tooltip("真正负责长度变化的内部填充条")]
     public Image fillImage;
+    [Tooltip("负责被跟踪位置的物体")]
+    public Transform targetTransform;
+    [Tooltip("负责跟踪主体位置的UI组件本体")]
+    public Transform uiTransform;
 
     [Header("动画设置")]
     public float slideDuration = 0.3f; // 冒出/消失的动画时间
     [Tooltip("隐藏时，容器向下移动多少距离 (像素)")]
     public float hiddenYOffset = -35f;
+
     private float originalY = 0;
+    // private Vector3 originalUiPosition;
 
     private AIBrain brain;
     private Camera main;
@@ -47,6 +58,7 @@ public class AIPatience : MonoBehaviour
         lastFramePatience = currentPatience;
 
         originalY = barContainer.anchoredPosition.y;
+        // originalUiPosition = uiTransform.position;
     }
 
     private void Start()
@@ -66,7 +78,10 @@ public class AIPatience : MonoBehaviour
 
     private void LateUpdate()
     {
-        barContainer.rotation = main.transform.rotation;
+        if (targetTransform == null || uiTransform == null) return;
+
+        uiTransform.rotation = main.transform.rotation;
+        uiTransform.position = targetTransform.position + uiOffset;
     }
 
     // 处理状态不切换导致的持续掉血
@@ -187,6 +202,7 @@ public class AIPatience : MonoBehaviour
     {
         currentPatience += amount;
         currentPatience = Mathf.Clamp(currentPatience, 0, maxPatience);
+        if (currentPatience >= maxPatience) currentPatience = maxPatience;
     }
 
     // 归零终局逻辑

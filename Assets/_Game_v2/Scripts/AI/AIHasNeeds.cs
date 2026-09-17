@@ -36,10 +36,12 @@ public class AIHasNeeds : MonoBehaviour
     [HideInInspector] public bool playStart = false;
 
     private AIBrain brain;
+    private AIRewards rewards;
 
     private void Awake()
     {
         brain = GetComponent<AIBrain>();
+        rewards = GetComponent<AIRewards>();
     }
 
     public void OnPlaySessionEnded()
@@ -104,6 +106,7 @@ public class AIHasNeeds : MonoBehaviour
         // 恢复玩游戏状态（只要目标时间不为0，AIBrain 会继续走进度条）
         brain.ChangeState(AIBrain.CustomerState.Playing);
 
-        // Debug.Log($"[需求系统] 需求被满足！当前已完成 {currentNeedsCount}/{maxNeedsCount} 次。");
+        // 增加结账奖励
+        rewards.IncreaseFinalRewards();
     }
 }

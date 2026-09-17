@@ -26,6 +26,8 @@ public class AIBrain : MonoBehaviour
     private Animator animator;
     private AIHasNeeds aiHasNeeds;
     private AIUIController uiController;
+    private AIPatience aiPatience;
+    private AIRewards aiRewards;
 
     [Header("出口位置")]
     public Transform exitPoint;
@@ -39,6 +41,14 @@ public class AIBrain : MonoBehaviour
         animator = GetComponent<Animator>();
         aiHasNeeds = GetComponent<AIHasNeeds>();
         uiController = GetComponent<AIUIController>();
+        aiPatience = GetComponent<AIPatience>();
+        aiRewards = GetComponent<AIRewards>();
+    }
+
+    private void OnEnable()
+    {
+        ChangeState(CustomerState.Queuing); // 每次启用时，默认进入排队状态
+        QueueManager.Instance.JoinQueue(this);
     }
 
     private void Update()
@@ -167,6 +177,9 @@ public class AIBrain : MonoBehaviour
         }// 游戏状态：为其分配游戏时间，如果已经有了则不再分配
         else if (currentState == CustomerState.Leaving)
         {
+            // 开始最终结账
+            if (aiPatience.currentPatience != 0) aiRewards.SpawnRewards();
+
             Debug.Log("顾客结账离开！");
             // 1. 恢复寻路代理的控制权（如果之前被椅子强行关闭了）
             if (mover != null && mover.agent != null) mover.agent.enabled = true;
