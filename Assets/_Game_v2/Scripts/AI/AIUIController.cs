@@ -5,8 +5,8 @@ using UnityEngine;
 
 // 使用枚举，让 AIBrain 在调用时不需要知道具体的预制体，保持代码解耦
 public enum AIUIState { None, Following, Playing, Leaving, Ordering,
-                        WaitingForRepair }
-public enum AIUIEmotion { PlayComplete, Kicked }
+                        WaitingForRepair, WaitingForGuide, WaitingForPC }
+public enum AIUIEmotion { PlayComplete, Kicked, AngryLeave }
 
 public class AIUIController : MonoBehaviour
 {
@@ -22,12 +22,16 @@ public class AIUIController : MonoBehaviour
     public GameObject playStatePrefab;
     public GameObject leaveStatePrefab;
     public GameObject waitingForRepairStatePrefab;
+    public GameObject waitingForGuideStatePrefab;
+    public GameObject waitingForPCStatePrefab;
 
     [Header("情绪图标预制体 (随机池)")]
-    [Tooltip("打完游戏开心的表情池 (放入3个左右)")]
+    [Tooltip("打完游戏开心的表情池")]
     public List<GameObject> completeEmotions = new List<GameObject>();
-    [Tooltip("挨揍被踢的表情池 (放入3个左右)")]
+    [Tooltip("挨揍被踢的表情池")]
     public List<GameObject> kickedEmotions = new List<GameObject>();
+    [Tooltip("愤怒离开的表情池")]
+    public List<GameObject> angryLeaveEmotions = new List<GameObject>();
 
     [Header("动画配置")]
     [Tooltip("出现动画持续时间")]
@@ -51,9 +55,12 @@ public class AIUIController : MonoBehaviour
     private Vector3 targetScale;
     private Tween currentTween;
 
+    private AIBrain customerBrain;
+
     private void Awake()
     {
         targetScale = transform.localScale;
+        customerBrain = GetComponent<AIBrain>();
     }
 
     private void Start()
@@ -72,6 +79,8 @@ public class AIUIController : MonoBehaviour
             case AIUIState.Playing: activeStatePrefab = playStatePrefab; break;
             case AIUIState.Leaving: activeStatePrefab = leaveStatePrefab; break;
             case AIUIState.WaitingForRepair: activeStatePrefab = waitingForRepairStatePrefab; break;
+            case AIUIState.WaitingForGuide: activeStatePrefab = waitingForGuideStatePrefab; break;
+            case AIUIState.WaitingForPC: activeStatePrefab = waitingForPCStatePrefab; break;
             default: activeStatePrefab = null; break;
         }
         UpdateDisplay(); // 刷新显示
@@ -86,6 +95,7 @@ public class AIUIController : MonoBehaviour
 
         if (emotion == AIUIEmotion.PlayComplete) poolToUse = completeEmotions;
         else if (emotion == AIUIEmotion.Kicked) poolToUse = kickedEmotions;
+        else if (emotion == AIUIEmotion.AngryLeave) poolToUse = angryLeaveEmotions;
 
         // 如果池子里有东西，随机抽选一个
         if (poolToUse != null && poolToUse.Count > 0)

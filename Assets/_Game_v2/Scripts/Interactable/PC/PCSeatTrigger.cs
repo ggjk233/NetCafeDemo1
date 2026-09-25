@@ -1,4 +1,5 @@
-﻿using System.Collections;
+﻿using System;
+using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -9,13 +10,22 @@ public class PCSeatTrigger : MonoBehaviour
 
     private void OnCollisionEnter(Collision collision)
     {
-        // 1. 如果电脑都没分配人，直接忽略
-        if (station.currentCustomer == null) return;
+        // 1. 判断进来的碰撞体，是不是顾客类型
+        AIBrain customer = collision.gameObject.GetComponent<AIBrain>();
 
-        // 2. 判断进来的碰撞体，是不是属于分配给这台机子的那个顾客，且不在眩晕状态
-        if (collision.gameObject == station.currentCustomer.gameObject && station.currentCustomer.currentState != AIBrain.CustomerState.Stunned)
+        if (customer == null) return;
+
+        // 2. 只有当顾客的当前电脑是这台电脑，并且顾客正在玩游戏状态，且电脑没有被占用时，才允许入座
+        if (customer.currentPC == station && !station.isOccupied)
         {
-            SnapCustomerToSeat(station.currentCustomer);
+            if (customer.currentState == AIBrain.CustomerState.Playing ||
+               customer.currentState == AIBrain.CustomerState.HasNeed)
+            {
+                SnapCustomerToSeat(customer);
+
+                // 3. 电脑锁住机子，登记身份
+                station.OccupySeat(customer);
+            }   
         }
     }
 

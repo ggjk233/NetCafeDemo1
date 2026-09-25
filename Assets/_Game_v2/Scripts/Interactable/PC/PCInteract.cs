@@ -15,6 +15,7 @@ public class PCInteract : MonoBehaviour, IInteractable
     {
         if (pcStation.currentCustomer != null || pcStation.isOccupied) return; //电脑被占用的情况
         if (player.currentFollower == null) return; //当前没有跟随者的情况
+        if (pcStation.isBroken) return; //电脑坏掉的情况
 
         SeatCustomer(player);
     }
@@ -27,19 +28,21 @@ public class PCInteract : MonoBehaviour, IInteractable
         // 2. 玩家手里清空，可以去接下一单了
         player.currentFollower = null;
 
-        // 3. 电脑锁住机子，登记身份
-        pcStation.isOccupied = true;
-        pcStation.currentCustomer = customer;
+        //// 3. 顾客开始在意电脑的状态，订阅事件
+        pcStation.OnSeatUpdate += customer.IsSeatUpdate;
+        pcStation.OnBrokenUpdate += customer.IsPCBroken;
 
         // 4. 顾客切换状态并寻路入座
         customer.currentPC = pcStation;
         customer.ChangeState(AIBrain.CustomerState.Playing);
 
-        // 5. 寻路特殊处理：距离设为0，强行靠近
-        if (customer.mover != null && customer.mover.agent != null)
-        {
-            customer.mover.agent.stoppingDistance = 0f;
-            customer.mover.SetTarget(pcStation.seatPoint);
-        }
+        // 以下相关逻辑以及整合到了 AIBrain 的 ChangeState 方法中
+
+        //// 5. 寻路特殊处理：距离设为0，强行靠近
+        //if (customer.mover != null && customer.mover.agent != null)
+        //{
+        //    customer.mover.agent.stoppingDistance = 0f;
+        //    customer.mover.SetTarget(pcStation.seatPoint);
+        //}
     }
 }

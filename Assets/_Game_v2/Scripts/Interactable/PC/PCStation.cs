@@ -1,4 +1,5 @@
-﻿using System.Collections;
+﻿using System;
+using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UIElements;
@@ -20,4 +21,26 @@ public class PCStation : MonoBehaviour
     public GameObject visualEffect; // 交互后的视觉特效
     public SmokeParticleController brokenEffect; // 电脑坏掉的视觉特效
 
+    public Action<AIBrain> OnSeatUpdate;
+    public Action<bool> OnBrokenUpdate;
+
+    public void OccupySeat(AIBrain customer)
+    {
+        isOccupied = true;
+        currentCustomer = customer;
+        OnSeatUpdate?.Invoke(customer);
+    }
+
+    public void VacateSeat()
+    {
+        isOccupied = false;
+        currentCustomer = null;
+        OnSeatUpdate?.Invoke(null);
+    }
+
+    public void OnPCBroken(bool isBroken)
+    {
+        this.isBroken = isBroken;
+        OnBrokenUpdate?.Invoke(isBroken);
+    }
 }

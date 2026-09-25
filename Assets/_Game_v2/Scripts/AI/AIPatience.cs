@@ -209,7 +209,7 @@ public class AIPatience : MonoBehaviour
     private void OnPatienceZero()
     {
         // TODO: 耐心归零后的惩罚逻辑
-        // 比如：brain.ChangeState(AIBrain.CustomerState.AngryLeave);
+        brain.ChangeState(AIBrain.CustomerState.Leaving);
     }
 
     private void OnDestroy()

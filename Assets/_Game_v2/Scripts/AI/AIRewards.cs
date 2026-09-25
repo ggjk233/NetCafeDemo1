@@ -20,6 +20,8 @@ public class AIRewards : MonoBehaviour
     // 最终计算出的总金币数
     private int totalCoinCount;
 
+    public bool rewardsSpawned = false; // 标记奖励是否已经生成过，防止重复生成
+
     private void Awake()
     {
         totalCoinCount = baseCoinCount; // 初始化为保底值
@@ -66,6 +68,8 @@ public class AIRewards : MonoBehaviour
                 coin.transform.position = spawnPos;
             }
         }
+
+        rewardsSpawned = true; // 标记奖励已经生成过
     }
 
     // --- 预留给未来的功能扩展 ---

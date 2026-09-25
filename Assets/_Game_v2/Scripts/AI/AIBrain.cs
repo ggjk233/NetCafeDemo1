@@ -15,6 +15,8 @@ public class AIBrain : MonoBehaviour
         Stunned,     // 6. 挨揍硬直
 
         WaitingForRepair, // 3 => 玩游戏期间可能会产生的特殊状态，当电脑被主动损坏后进入
+        WaitingForGuide, // 2 => 跟随状态下，玩家主动踢开客人后带领新的客人后进入
+        WaitingForPC, // 3、4 => 锁定电脑期间，如果离开时电脑被其他客人占用后进入
     }
 
     [Header("状态监控")]
@@ -32,8 +34,10 @@ public class AIBrain : MonoBehaviour
     [Header("出口位置")]
     public Transform exitPoint;
 
-    [HideInInspector]
+    [Header("绑定目标")]
     public PCStation currentPC; // 记录自己正在用哪台电脑，走的时候好把它清空
+    public PlayerActionHandler currentPlayer; // 记录自己正在跟随哪位玩家，方便被踢飞时清空
+
 
     private void Awake()
     {
@@ -45,8 +49,9 @@ public class AIBrain : MonoBehaviour
         aiRewards = GetComponent<AIRewards>();
     }
 
-    private void OnEnable()
+    public void Initialized(Transform exitPoint)
     {
+        this.exitPoint = exitPoint;
         ChangeState(CustomerState.Queuing); // 每次启用时，默认进入排队状态
         QueueManager.Instance.JoinQueue(this);
     }
@@ -109,11 +114,6 @@ public class AIBrain : MonoBehaviour
             if (newState == CustomerState.Leaving)// 说明此时顾客玩完准备离开了
             {
                 if (currentPC == null) return;// 保护性判断，防止空引用
-                currentPC.isOccupied = false;
-                currentPC.currentCustomer = null;
-                
-                currentPC.visualEffect.SetActive(false); // 关闭电脑的特效
-                currentPC = null; // 抹除记录
 
                 uiController.TriggerEmotion(AIUIEmotion.PlayComplete); // 播放“玩完了”的表情
             }
@@ -127,9 +127,21 @@ public class AIBrain : MonoBehaviour
         if (newState == CustomerState.Stunned)
         {
             if (animator.GetBool("ai_play")) animator.SetBool("ai_play", false);
+            if (currentPC != null) // 被踢飞前如果占有电脑，则电脑单方面断掉与顾客的绑定
+            {
+                currentPC.VacateSeat();
+                // currentPC.visualEffect.SetActive(false);
+            }
 
             stateBeforeStun = currentState; // 记录切换前的状态
+
+            uiController.ChangeState(AIUIState.None); // 当前状态切换为眩晕时，不显示状态图标
             uiController.TriggerEmotion(AIUIEmotion.Kicked);
+
+            if (aiPatience.currentPatience <= 0)
+            {
+                stateBeforeStun = CustomerState.Leaving; // 起身时如果耐心值已经归零，直接切换为离开状态
+            }
         }
         else stateBeforeStun = newState;// 如果在眩晕时切换了状态，记得把恢复后的状态也设定为新的状态
         currentState = newState;
@@ -141,10 +153,30 @@ public class AIBrain : MonoBehaviour
         }// 排队状态：将其加入队列管理器中
         else if (currentState == CustomerState.Following)
         {
+            // 进入状态的时候判断一次，此时的玩家是否正被其他顾客跟随，如果是，则切换为等待状态
+            if (currentPlayer != null && currentPlayer.currentFollower != this)
+            {
+                ChangeState(CustomerState.WaitingForGuide);
+                return;
+            }
+
             uiController.ChangeState(AIUIState.Following); // 切换 UI 状态为“跟随中”
         }// 跟随状态：将其目标设置为玩家
         else if (currentState == CustomerState.Playing)
         {
+            // 准备玩之前，先判断当前的电脑是否被占用，如果是，则切换到等待状态
+            if (currentPC.isOccupied && currentPC.currentCustomer != this)
+            {
+                ChangeState(CustomerState.WaitingForPC);
+                return;
+            }
+            // 准备玩之前，先判断当前的电脑是否损坏，如果是，则切换到等待修理状态
+            if (currentPC.isBroken)
+            {
+                ChangeState(CustomerState.WaitingForRepair);
+                return;
+            }
+
             // 刚坐下开始玩，重置计时器，随机抽取这一局要玩多久
             if (!aiHasNeeds.playStart) // 还没开始玩或早已在玩了，就不再重新抽取
             {
@@ -154,72 +186,163 @@ public class AIBrain : MonoBehaviour
                 Debug.Log($"顾客开始上机，本轮预计游玩时间：{aiHasNeeds.targetPlayTime} 秒");
             }
 
-            if (currentPC.isBroken)// 在切换进玩游戏状态时
-            {
-                ChangeState(CustomerState.WaitingForRepair);
-                return;
-            }
-
             uiController.ChangeState(AIUIState.Playing); // 切换 UI 状态为“玩游戏中”
+
+            //切换到玩游戏状态时，强行把寻路代理的目标设置为电脑的坐标
+            if (mover != null && mover.agent != null)
+            {
+                mover.agent.stoppingDistance = 0f;
+                mover.SetTarget(currentPC.seatPoint);
+            }
 
             // 【核心修复】：判断是“大老远走过来”还是“原地恢复状态”
             // 如果离电脑足够近（比如距离小于 1.5f），说明他已经在椅子边上了，直接强行坐下！
-            if (currentPC != null && Vector3.Distance(transform.position, currentPC.transform.position) < 1.2f)
-            {
-                // 恢复动画
-                Animator anim = GetComponent<Animator>();
-                if (anim != null) anim.SetBool("ai_play", true);
-
-                // （可选）如果想让他坐得更端正，可以直接在这里再调用一次位置微调
-                // transform.position = currentPC.seatPoint.position + currentPC.sitOffset;
-                // transform.rotation = currentPC.lookTarget.rotation;
-            }
+            //if (currentPC != null && Vector3.Distance(transform.position, currentPC.transform.position) < 1.2f)
+            //{
+            //    // 恢复动画
+            //    Animator anim = GetComponent<Animator>();
+            //    if (anim != null) anim.SetBool("ai_play", true);
+            //}
         }// 游戏状态：为其分配游戏时间，如果已经有了则不再分配
         else if (currentState == CustomerState.Leaving)
         {
             // 开始最终结账
-            if (aiPatience.currentPatience != 0) aiRewards.SpawnRewards();
+            if (aiPatience.currentPatience != 0 && !aiRewards.rewardsSpawned) aiRewards.SpawnRewards();
+            else if (aiPatience.currentPatience == 0)
+            {
+                uiController.TriggerEmotion(AIUIEmotion.AngryLeave);
 
-            Debug.Log("顾客结账离开！");
-            // 1. 恢复寻路代理的控制权（如果之前被椅子强行关闭了）
-            if (mover != null && mover.agent != null) mover.agent.enabled = true;
+                Debug.Log("顾客耐心值归零，未结账离开！");
+            }
 
-            Rigidbody rb = GetComponent<Rigidbody>();
-            if (rb != null) rb.isKinematic = false; // 恢复物理碰撞属性
+            Debug.Log("顾客离开！");
 
-            // 2. 解除动画
-            Animator anim = GetComponent<Animator>();
-            if (anim != null) anim.SetBool("ai_play", false);
+            if (animator != null && animator.GetBool("ai_play")) 
+            {
+                StandUp(); // 先站起来，恢复寻路和物理属性
+            }
+
+            // 保护性判断
+            if (currentPC != null)
+            {
+                if (currentPC.isOccupied && currentPC.currentCustomer == this) currentPC.VacateSeat();
+                currentPC.visualEffect.SetActive(false); // 关闭电脑的特效
+                currentPC.OnSeatUpdate -= this.IsSeatUpdate; // 解除事件订阅
+                currentPC.OnBrokenUpdate -= this.IsPCBroken; // 解除事件订阅
+                currentPC = null; // 抹除记录
+            }
 
             // 3. 将 mover 的目标设置为大门口！
-            mover.SetTarget(exitPoint);
+            if (mover != null && mover.agent != null)
+            {
+                mover.agent.stoppingDistance = 0f;
+                mover.SetTarget(exitPoint);
+            }
+
             uiController.ChangeState(AIUIState.Leaving); // 切换 UI 状态为“离开中”
         }// 离开状态：为其定位出入口
-        else if (currentState == CustomerState.HasNeed) 
+        else if (currentState == CustomerState.HasNeed)
         {
             if (aiHasNeeds.currentNeed == AIHasNeeds.AllNeeds.RepairPC && !currentPC.isBroken)
             {
                 // 适用于修电脑需求下被踢飞的期间，电脑被修好的情况
                 aiHasNeeds.FinishNeed();
+                return;
             }
         }// 需求状态：这里负责处理一些特殊边角情况
         else if (currentState == CustomerState.WaitingForRepair)
         {
-            if (!currentPC.isBroken)// 若电脑已经好了，切换回去
+            // 寻路处理：开始靠近电脑，同时保留一点距离
+            if (mover != null && mover.agent != null)
             {
-                ChangeState(CustomerState.Playing);
-                return;
+                mover.agent.stoppingDistance = 1f;
+                mover.SetTarget(currentPC.seatPoint);
             }
+
             uiController.ChangeState(AIUIState.WaitingForRepair);
         }// 进入等待修理状态时发现电脑已经修好则直接开始玩
+        else if (currentState == CustomerState.WaitingForPC)
+        {
+            // 寻路处理：开始靠近电脑，同时保留一点距离
+            if (mover != null && mover.agent != null)
+            {
+                mover.agent.stoppingDistance = 1f;
+                mover.SetTarget(currentPC.seatPoint);
+            }
+
+            uiController.ChangeState(AIUIState.WaitingForPC);
+        }// 等待目前的电脑腾出空位
+        else if (currentState == CustomerState.WaitingForGuide)// 站在原地等待认领
+        {
+            if (mover != null && mover.agent != null)
+            {
+                mover.SetTarget(null);
+            }
+
+            uiController.ChangeState(AIUIState.WaitingForGuide);
+        }
 
         // 5. 其他脚本联动
         AIPatience patience = GetComponent<AIPatience>();
         if (patience != null) patience.ResetStateStayTimer(); // 状态一旦改变，脾气就重置，重新给 X 秒宽容期
     }
 
-    public void OnCompleted()
+    public void IsSeatUpdate(AIBrain customer)
     {
-        // 完成一些事件后的相应奖励
+        // 如果占用电脑的顾客是自己，则不做任何处理
+        if (customer != null && customer == this) return;
+
+        // 倒地时不接收电脑占用状态的更新，等起身后再判断
+        if (currentState == CustomerState.Stunned) return;
+
+        if (customer == null && currentState == CustomerState.WaitingForPC)
+        {
+            // 电脑空出来了，切换回去玩游戏
+            ChangeState(CustomerState.Playing); 
+        }
+        else if (customer != null && customer != this)
+        {
+            // 电脑被其他顾客占用，开始等待
+            ChangeState(CustomerState.WaitingForPC);
+        }
+    }
+
+    public void IsPCBroken(bool isBroken)
+    {
+        if (isBroken)
+        {
+            // 无论当前状态如何，都尝试让顾客站起来（如果他在播放动画）
+            if (animator != null && animator.GetBool("ai_play"))
+            {
+                StandUp(); // 先站起来，恢复寻路和物理属性
+            }
+            // 切换到等待修理状态（如果已经是该状态，ChangeState 会直接返回）
+            ChangeState(CustomerState.WaitingForRepair);
+        }
+        else if (!isBroken && currentState == CustomerState.WaitingForRepair)
+        {
+            ChangeState(CustomerState.Playing);
+        }
+    }
+
+    private void StandUp()
+    {
+        // 1. 恢复寻路代理的控制权（如果之前被椅子强行关闭了）
+        if (mover != null && mover.agent != null) mover.agent.enabled = true;
+
+        Rigidbody rb = GetComponent<Rigidbody>();
+        if (rb != null) rb.isKinematic = false; // 恢复物理碰撞属性
+
+        // 2. 解除动画
+        if (animator != null) animator.SetBool("ai_play", false);
+    }
+
+    public void OnDestroy()
+    {
+        if (currentPC != null)
+        {
+            currentPC.OnSeatUpdate -= this.IsSeatUpdate; // 解除事件订阅
+            currentPC.OnBrokenUpdate -= this.IsPCBroken; // 解除事件订阅
+        }
     }
 }

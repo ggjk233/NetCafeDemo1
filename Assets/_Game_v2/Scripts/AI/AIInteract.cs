@@ -6,6 +6,8 @@ public class AIInteract : MonoBehaviour, IInteractable
 {
     private AIBrain customer;
 
+    public float stoppingDistance = 1.3f; // 顾客与玩家之间的停止距离
+
     private void Awake()
     {
         customer = GetComponent<AIBrain>();
@@ -13,8 +15,9 @@ public class AIInteract : MonoBehaviour, IInteractable
 
     public void OnInteract(PlayerActionHandler player)
     {
-        // 情况 A：这个顾客正在排队，被交互后便会进入跟随状态
-        if (customer.currentState == AIBrain.CustomerState.Queuing)
+        // 这个顾客正在排队或是正在等待引导，被交互后便会进入跟随状态
+        if (customer.currentState == AIBrain.CustomerState.Queuing ||
+            customer.currentState == AIBrain.CustomerState.WaitingForGuide)
         {
             Following(player);
         }
@@ -28,11 +31,13 @@ public class AIInteract : MonoBehaviour, IInteractable
             player.currentFollower = customer;
 
             // 顾客端的状态更新：通知大脑，你现在进入跟随状态了
+            customer.currentPlayer = player;
             customer.ChangeState(AIBrain.CustomerState.Following);
 
             // 寻路更新：告诉顾客的四肢，你的新目标是玩家
             if (customer.mover != null)
             {
+                customer.mover.agent.stoppingDistance = stoppingDistance;
                 customer.mover.SetTarget(player.transform);
 
                 StartCoroutine(RotateToPlayer(player.transform));
