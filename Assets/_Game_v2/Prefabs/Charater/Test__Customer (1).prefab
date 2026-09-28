@@ -309,11 +309,12 @@ GameObject:
   - component: {fileID: 3386922235196449471}
   - component: {fileID: 7512574812363331447}
   - component: {fileID: 2792771829651894547}
+  - component: {fileID: 5491586581173536462}
   - component: {fileID: 6130524595178243929}
   - component: {fileID: 5139743110357347888}
   m_Layer: 11
   m_Name: Test__Customer (1)
-  m_TagString: Untagged
+  m_TagString: NPC
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
@@ -569,6 +570,25 @@ MonoBehaviour:
   - {fileID: 6227583720495848245, guid: 8fee00b644f86d642810ed452ba8f11c, type: 3}
   showDuration: 0.4
   hideDuration: 0.3
+--- !u!114 &5491586581173536462
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5777329753663996484}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d14c2db43b7c5054aadd6f832eba6b55, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  likeParticlePrefab: {fileID: 3043666489233192599, guid: d092729cccaf6e94f8dfd52f9498f316,
+    type: 3}
+  likeParticleOffset: {x: 0, y: -0.8, z: -0.2}
+  dislikeParticlePrefab: {fileID: 2929930087147538247, guid: a47d40540512af044b7ecffd172f17aa,
+    type: 3}
+  dislikeParticleOffset: {x: 0, y: 0, z: 0}
+  spawnPoint: {fileID: 238552207187996548}
 --- !u!114 &6130524595178243929
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -795,6 +815,11 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: -73.641
       objectReference: {fileID: 0}
+    - target: {fileID: -5492705334664833536, guid: 15a125bdadec28c469e2a8964e8ca130,
+        type: 3}
+      propertyPath: m_Layer
+      value: 11
+      objectReference: {fileID: 0}
     - target: {fileID: -4896985398910377542, guid: 15a125bdadec28c469e2a8964e8ca130,
         type: 3}
       propertyPath: m_LocalEulerAnglesHint.x
@@ -909,6 +934,16 @@ PrefabInstance:
         type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0.578
+      objectReference: {fileID: 0}
+    - target: {fileID: 5771427172618012871, guid: 15a125bdadec28c469e2a8964e8ca130,
+        type: 3}
+      propertyPath: m_Mesh
+      value: 
+      objectReference: {fileID: 0}
+    - target: {fileID: 5771427172618012871, guid: 15a125bdadec28c469e2a8964e8ca130,
+        type: 3}
+      propertyPath: m_Materials.Array.data[0]
+      value: 
       objectReference: {fileID: 0}
     - target: {fileID: 6054638670252614339, guid: 15a125bdadec28c469e2a8964e8ca130,
         type: 3}

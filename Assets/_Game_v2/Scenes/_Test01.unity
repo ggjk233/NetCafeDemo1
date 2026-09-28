@@ -7151,6 +7151,23 @@ MonoBehaviour:
     type: 3}
   spawnPoint: {fileID: 2030010843}
   exitPoint: {fileID: 2030010843}
+  bodyMeshes:
+  - {fileID: 4300000, guid: 5dc2d9be1cd88ca42ae744e6412c7d03, type: 2}
+  - {fileID: 4300000, guid: 83cca21a38c22bb4e964a229294f20e5, type: 2}
+  - {fileID: 4300000, guid: f92fcc0b90f6e424c9b1f7dd18a95a55, type: 2}
+  - {fileID: 4300000, guid: 52147de7f7cec924bb77ad8591a8606c, type: 2}
+  - {fileID: 4300000, guid: 773169d4403bec144bbaea08ce887260, type: 2}
+  - {fileID: 4300000, guid: ec4a17719db4b4742a90b8a315101773, type: 2}
+  skinMaterials:
+  - {fileID: 2100000, guid: 3d710579ed521734387beb4218be1d60, type: 2}
+  - {fileID: 2100000, guid: 8d7ce0d9418f6a044b529510ae198e47, type: 2}
+  - {fileID: 2100000, guid: 435ed5692c8215e44b7a403908095d1e, type: 2}
+  - {fileID: 2100000, guid: f081a756354d8404abce3e1a769e3d28, type: 2}
+  - {fileID: 2100000, guid: 05006b1e1540ad84c8a75ac4364db87c, type: 2}
+  - {fileID: 2100000, guid: b92f5104550b92848befd06f66dad7a8, type: 2}
+  - {fileID: 2100000, guid: 9b8c2c6cdda753e4c8a5b476760c5f37, type: 2}
+  - {fileID: 2100000, guid: 1c4c50995c9ed554aa39b0194d0e9f72, type: 2}
+  - {fileID: 2100000, guid: 199823b58f28d674d8e94624ec304609, type: 2}
 --- !u!1 &1550615903 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 3863151949754573431, guid: 9706a1e60ec75e5458aae72874ecd5a9,
@@ -10136,6 +10153,16 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: 2102809752113511724, guid: 1821f93daa40aee4f94c4881a8dcb339,
+        type: 3}
+      propertyPath: m_Mesh
+      value: 
+      objectReference: {fileID: 4300000, guid: 52147de7f7cec924bb77ad8591a8606c, type: 2}
+    - target: {fileID: 2102809752113511724, guid: 1821f93daa40aee4f94c4881a8dcb339,
+        type: 3}
+      propertyPath: m_Materials.Array.data[0]
+      value: 
+      objectReference: {fileID: 2100000, guid: 64aa29e5478aa4645b59bf62f2c55b3c, type: 2}
     - target: {fileID: 5777329753663996484, guid: 1821f93daa40aee4f94c4881a8dcb339,
         type: 3}
       propertyPath: m_Name

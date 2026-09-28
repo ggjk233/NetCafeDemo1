@@ -65,13 +65,23 @@ public class PlayerCombat : MonoBehaviour
         }
 
         // 4. 看看这个目标是不是一个“可以被踢飞的东西”
-        IKickable receiver = playerInteractor.currentTarget.GetComponent<IKickable>();
+        IKickable receiver = playerInteractor.currentTarget.GetComponentInParent<IKickable>();
         if (receiver != null)
         {
-            // 5. 计算纯平面方向 (目标位置 - 对象位置)
-            Vector3 flatDir = playerInteractor.currentTarget.position - transform.position;
-            flatDir.y = 0f; // 强行抹平高度差，确保是纯水平方向
-            flatDir.Normalize(); // 归一化，把方向变成长度为 1 的标准向量
+            Vector3 flatDir = playerInteractor.currentTarget.position;
+
+            AIGetKicked aiGetKicked = playerInteractor.currentTarget.GetComponent<AIGetKicked>();
+
+            // 5. 计算纯平面方向 (目标位置 - 对象位置) (分特殊情况)
+            if (aiGetKicked != null)
+            {
+                // 如果是 AI 的话，直接用它的 GetTargetPosition() 方法获取它的“真实位置”，而不是用 transform.position
+                flatDir = aiGetKicked.GetTargetPosition() - transform.position;
+            }
+            else
+            {
+                flatDir -= transform.position;
+            }
 
             // 6. 混入玩家专属的“上挑”动能
             // 加上 Vector3.up * upwardBias 后，原本纯水平的箭头，就变成了一个斜向上的箭头

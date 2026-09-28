@@ -9,6 +9,9 @@ public class AutoDestroy : MonoBehaviour
     [Tooltip("是否返回对象池（若为 false 则直接 Destroy）")]
     public bool usePool = true;
 
+    [Tooltip("是否始终面向摄像机（广告牌效果）")]
+    public bool isBillboard = true; // 是否始终面向摄像机（广告牌效果）
+
     private Camera mainCamera;
     private Coroutine destroyCoroutine;
 
@@ -32,6 +35,8 @@ public class AutoDestroy : MonoBehaviour
 
     private void LateUpdate()
     {
+        if (!isBillboard) return;
+
         // 保证物体始终朝向摄像机（广告牌效果）
         if (mainCamera == null)
         {

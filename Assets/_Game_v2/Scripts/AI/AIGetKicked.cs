@@ -24,6 +24,10 @@ public class AIGetKicked : MonoBehaviour, IKickable
     [Tooltip("速度低于多少才算安静")]
     public float recoveryVelocityThreshold = 0.5f; // 速度低于多少才算安静
 
+    private Coroutine recoveryCoroutine;
+
+    private bool isKicked = false; // 标记是否已经被击飞
+
     private void Awake()
     {
         rb = GetComponent<Rigidbody>();
@@ -38,6 +42,18 @@ public class AIGetKicked : MonoBehaviour, IKickable
         ResetPhysicsState();
     }
 
+    // 新增方法：主控调用这个方法来获取计算方向的坐标
+    public Vector3 GetTargetPosition()
+    {
+        // 如果已经倒地，并且布娃娃存在，就返回布娃娃骨盆的真实世界坐标
+        if (isKicked && ragdoll != null)
+        {
+            return ragdoll.GetHipsPosition(); // 调用 RagdollController 中已有的方法[cite: 2]
+        }
+        // 否则返回原本主碰撞体（父物体）的位置[cite: 1]
+        return transform.position;
+    }
+
     /// <summary>
     /// 被击飞的核心方法 (供任何物体调用，严格执行传入的参数)
     /// </summary>
@@ -45,6 +61,8 @@ public class AIGetKicked : MonoBehaviour, IKickable
     /// <param name="force">受力大小</param>
     public void GetKicked(Vector3 kickDir, float force)
     {
+        isKicked = true;
+
         // 1. 关闭寻路代理和动画状态机，剥夺它对坐标的控制权
         if (agent != null) agent.enabled = false;
         if (animator != null) animator.enabled = false;
@@ -72,8 +90,12 @@ public class AIGetKicked : MonoBehaviour, IKickable
             ragdoll.ApplyImpact(applyDir * force);
         }
 
-        // (测试用) 3秒后自动复活，方便你连续测试踢飞效果
-        StartCoroutine(SmartRecovery());
+        // 3. 核心修改：停止上一次的起身倒计时，重新开始计算躺平时间
+        if (recoveryCoroutine != null)
+        {
+            StopCoroutine(recoveryCoroutine);
+        }
+        recoveryCoroutine = StartCoroutine(SmartRecovery());
     }
 
     private void OnCollisionEnter(Collision collision)// 判断相撞是否会触发被击飞
@@ -186,6 +208,10 @@ public class AIGetKicked : MonoBehaviour, IKickable
         if (hipsObstacle != null) hipsObstacle.enabled = false;
 
         ResetPhysicsState();
+
+        // 新增：彻底站起来后，把倒地状态改回 false
+        isKicked = false;
+        recoveryCoroutine = null;
     }
 
     // 封装好恢复默认状态的方法

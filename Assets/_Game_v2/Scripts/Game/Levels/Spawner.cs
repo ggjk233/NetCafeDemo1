@@ -14,6 +14,12 @@ public class Spawner : MonoBehaviour
     [Tooltip("顾客离开的位置（比如网吧大门）")]
     public Transform exitPoint;
 
+    [Header("模型与材质")]
+    [Tooltip("顾客身体的网格模型数组")]
+    public Mesh[] bodyMeshes;
+    [Tooltip("顾客皮肤的材质数组")]
+    public Material[] skinMaterials;
+
     // [Tooltip("当前场上顾客的数量")]
     private int concurrentCustomers = 0;
 
@@ -135,11 +141,32 @@ public class Spawner : MonoBehaviour
     /// </summary>
     private void SpawnSingleCustomer()
     {
-        if (customerPrefab == null || spawnPoint == null) return;
+        if (customerPrefab == null || spawnPoint == null || bodyMeshes.Length == 0 || skinMaterials.Length == 0) return;
 
         // 使用你的对象池来生成顾客
         GameObject customer = PoolMgr.Instance.GetObj(customerPrefab);
         concurrentCustomers += 1;
+
+        // 给顾客随机换一个身体模型和皮肤材质
+        SkinnedMeshRenderer smr = customer.GetComponentInChildren<SkinnedMeshRenderer>();
+
+        if (smr != null)
+        {
+            // 随机抽取体型和皮肤
+            Mesh randomMesh = bodyMeshes[UnityEngine.Random.Range(0, bodyMeshes.Length)];
+            Material randomMaterial = skinMaterials[UnityEngine.Random.Range(0, skinMaterials.Length)];
+
+            // 赋值给空预制体
+            smr.sharedMesh = randomMesh;
+            smr.sharedMaterial = randomMaterial;
+
+            // 给生成的人物改个名字，方便在Hierarchy里查看
+            customer.name = $"Char_{randomMesh.name}_{randomMaterial.name}";
+        }
+        else
+        {
+            Debug.LogError("预制体上没有找到SkinnedMeshRenderer组件，请检查预制体结构！");
+        }
 
         // 设置到大门的位置
         customer.transform.position = spawnPoint.position;
