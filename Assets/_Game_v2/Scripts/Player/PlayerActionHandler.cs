@@ -12,6 +12,7 @@ public class PlayerActionHandler : MonoBehaviour
     [Header("玩家当前状态")]
     public AIBrain currentFollower = null;
     public ItemData currentHeldItem = null;
+    public PCStation currentRepairingPC = null;
 
     [Header("手中物品显示")]
     public Transform root;
@@ -28,6 +29,11 @@ public class PlayerActionHandler : MonoBehaviour
 
     private void Update()
     {
+        if (UIManager.Instance != null && UIManager.Instance.isUIActive)
+        {
+            return;
+        }
+
         // 专门监听 J 键
         if (Input.GetKeyDown(KeyCode.J))
         {

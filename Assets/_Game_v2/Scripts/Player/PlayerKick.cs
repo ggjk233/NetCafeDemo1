@@ -33,6 +33,11 @@ public class PlayerKick : MonoBehaviour
 
     private void Update()
     {
+        if (UIManager.Instance != null && UIManager.Instance.isUIActive)
+        {
+            return;
+        }
+
         // 如果正在踢出阶段，忽略新的按键开始，直到结束
         if (isKicking)
         {

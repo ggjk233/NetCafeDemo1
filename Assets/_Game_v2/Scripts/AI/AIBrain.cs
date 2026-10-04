@@ -30,6 +30,7 @@ public class AIBrain : MonoBehaviour
     private AIUIController uiController;
     private AIPatience aiPatience;
     private AIRewards aiRewards;
+    private AIParticlesController aiParticles;
 
     [Header("出口位置")]
     public Transform exitPoint;
@@ -38,6 +39,7 @@ public class AIBrain : MonoBehaviour
     public PCStation currentPC; // 记录自己正在用哪台电脑，走的时候好把它清空
     public PlayerActionHandler currentPlayer; // 记录自己正在跟随哪位玩家，方便被踢飞时清空
 
+    public bool alreadyLeaved = false; // 保护性判断，防止重复调用离开逻辑
 
     private void Awake()
     {
@@ -47,11 +49,13 @@ public class AIBrain : MonoBehaviour
         uiController = GetComponent<AIUIController>();
         aiPatience = GetComponent<AIPatience>();
         aiRewards = GetComponent<AIRewards>();
+        aiParticles = GetComponent<AIParticlesController>();
     }
 
-    public void Initialized(Transform exitPoint)
+    public void Initialized(Transform exitPoint, Transform targetPosition)
     {
         this.exitPoint = exitPoint;
+        this.mover.target = targetPosition;
         ChangeState(CustomerState.Queuing); // 每次启用时，默认进入排队状态
         QueueManager.Instance.JoinQueue(this);
     }
@@ -154,7 +158,7 @@ public class AIBrain : MonoBehaviour
         else if (currentState == CustomerState.Following)
         {
             // 进入状态的时候判断一次，此时的玩家是否正被其他顾客跟随，如果是，则切换为等待状态
-            if (currentPlayer != null && currentPlayer.currentFollower != this)
+            if (currentPlayer != null && currentPlayer.currentFollower != null && currentPlayer.currentFollower != this)
             {
                 ChangeState(CustomerState.WaitingForGuide);
                 return;
@@ -206,20 +210,26 @@ public class AIBrain : MonoBehaviour
         }// 游戏状态：为其分配游戏时间，如果已经有了则不再分配
         else if (currentState == CustomerState.Leaving)
         {
-            // 开始最终结账
-            if (aiPatience.currentPatience != 0 && !aiRewards.rewardsSpawned) aiRewards.SpawnRewards();
-            else if (aiPatience.currentPatience == 0)
-            {
-                uiController.TriggerEmotion(AIUIEmotion.AngryLeave);
-
-                Debug.Log("顾客耐心值归零，未结账离开！");
-            }
-
-            Debug.Log("顾客离开！");
 
             if (animator != null && animator.GetBool("ai_play")) 
             {
                 StandUp(); // 先站起来，恢复寻路和物理属性
+            }
+
+            // 开始最终结账
+            if (aiPatience.currentPatience != 0 && !aiRewards.rewardsSpawned)
+            {
+                aiRewards.SpawnRewards();
+
+                aiParticles.PlayParticle(AIParticleType.Like);
+            }
+            else if (aiPatience.currentPatience == 0)
+            {
+                aiParticles.PlayParticle(AIParticleType.Dislike);
+
+                uiController.TriggerEmotion(AIUIEmotion.AngryLeave);
+
+                Debug.Log("顾客耐心值归零，未结账离开！");
             }
 
             // 保护性判断
@@ -344,5 +354,19 @@ public class AIBrain : MonoBehaviour
             currentPC.OnSeatUpdate -= this.IsSeatUpdate; // 解除事件订阅
             currentPC.OnBrokenUpdate -= this.IsPCBroken; // 解除事件订阅
         }
+    }
+
+    public void IsLeave()
+    {
+        if (alreadyLeaved) return;
+        alreadyLeaved = true;
+
+        // 通知管理器，场中减少一名顾客
+        Spawner.Instance.CustomerIsLeave();
+
+        // uiController.CustomerLeave(); // 关闭 UI
+
+        // 存入对象池
+        // PoolMgr.Instance.PushObj(this.gameObject);
     }
 }

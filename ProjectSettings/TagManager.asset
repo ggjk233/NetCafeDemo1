@@ -6,6 +6,9 @@ TagManager:
   tags:
   - Computer
   - NPC
+  - Floor
+  - Wall
+  - Furniture
   layers:
   - Default
   - TransparentFX

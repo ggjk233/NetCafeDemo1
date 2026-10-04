@@ -22,8 +22,8 @@ public class CoinBehavior : MonoBehaviour
     public string pickupTag = "Player"; // 用于检测的玩家的 Tag
 
     private Rigidbody rb;
-    private bool isSettled = false;   // 是否已经停稳
-    private float settleTimer = 0f;   // 停稳倒计时
+    //private bool isSettled = false;   // 是否已经停稳
+    //private float settleTimer = 0f;   // 停稳倒计时
 
     private void Awake()
     {
@@ -35,8 +35,6 @@ public class CoinBehavior : MonoBehaviour
     private void OnEnable()
     {
         // OnEnable 只负责开关和标志位重置，绝对不要在这里加力！
-        isSettled = false;
-        settleTimer = 0f;
         if (physicsCollider != null) physicsCollider.enabled = true;
         if (pickupTrigger != null) pickupTrigger.enabled = true;
     }

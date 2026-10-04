@@ -16,6 +16,8 @@ public class AIParticlesController : MonoBehaviour
     [Header("绑定位置")]
     public Transform spawnPoint;
 
+    private bool particleSpawned = false;
+
     // 生成粒子特效
     public void PlayParticle(AIParticleType type)
     {
@@ -33,6 +35,14 @@ public class AIParticlesController : MonoBehaviour
     // 核心的生成逻辑
     private void SpawnParticle(GameObject prefab, Vector3 offset)
     {
+        if (particleSpawned)
+        {
+            Debug.LogWarning("粒子特效已经生成过了，避免重复生成！");
+            return;
+        }
+
+        particleSpawned = true;
+
         if (prefab == null || spawnPoint == null)
         {
             Debug.LogWarning("预制体或生成位置为空，请检查面板赋值！");

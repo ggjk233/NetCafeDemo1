@@ -1,16 +1,22 @@
 ﻿using System;
 using System.Collections;
 using System.Collections.Generic;
+using Unity.Mathematics;
 using UnityEngine;
 using UnityEngine.AI;
+using UnityEngine.EventSystems;
 
 public class AIMover : MonoBehaviour
 {
     [Header("移动相关")]
-    public float moveSpeed = 3.5f;
-    public float rotateSpeed = 120f;
+    public float moveSpeed = 2f;
+    public float speedOffset = 0.5f; // 用于微调速度的偏移量
+    public float rotateSpeed = 1000f;
 
     public Transform target;
+
+    [Header("当前移速")]
+    public float currentSpeed;
 
     public NavMeshAgent agent { get; private set; }
     private Animator animator;
@@ -30,12 +36,15 @@ public class AIMover : MonoBehaviour
     {
         if (agent != null && target != null && agent.enabled)
         {
+            
             agent.SetDestination(target.position);
         }
         if(agent.velocity.sqrMagnitude > 0.1f)//如果有移动
         {
+            Vector3 moveDirection = agent.velocity;
+            moveDirection.y = 0f;
             //自定义旋转逻辑，让角色朝向移动方向
-            Quaternion targetRotation = Quaternion.LookRotation(agent.velocity.normalized);
+            Quaternion targetRotation = Quaternion.LookRotation(moveDirection.normalized);
             transform.rotation = Quaternion.RotateTowards(transform.rotation, targetRotation, rotateSpeed * Time.deltaTime);
         }
 
@@ -52,7 +61,11 @@ public class AIMover : MonoBehaviour
 
     private void InitMove()//初始化移动参数
     {
-        agent.speed = moveSpeed;
+        // 瞬间把Agent吸附到离它最近的有效导航网格上
+        agent.Warp(transform.position);
+
+        currentSpeed = UnityEngine.Random.Range(moveSpeed - speedOffset, moveSpeed + speedOffset);
+        agent.speed = currentSpeed;
     }
     public void SetTarget(Transform target)//设置寻路目标，供外部调用
     {

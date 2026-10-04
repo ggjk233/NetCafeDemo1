@@ -43,4 +43,37 @@ public class PCStation : MonoBehaviour
         this.isBroken = isBroken;
         OnBrokenUpdate?.Invoke(isBroken);
     }
+
+    /// <summary>
+    /// 电脑修好的逻辑
+    /// </summary>
+    public void FixPC()
+    {
+        isBroken = false;
+
+        // 关闭冒烟特效
+        if (brokenEffect != null) brokenEffect.StopEffect();
+
+        // 连带影响：解决历史遗留问题
+        if (currentCustomer != null)
+        {
+            AIHasNeeds needs = currentCustomer.GetComponent<AIHasNeeds>();
+
+            //// 情况 1：这台电脑是之前被玩家恶意踢坏的。现在玩家良心发现给修好了。
+            //if (currentCustomer.currentState == AIBrain.CustomerState.WaitingForRepair)
+            //{
+            //    currentCustomer.ChangeState(AIBrain.CustomerState.Playing);
+            //    Debug.Log("电脑修好了，无辜顾客继续打游戏！");
+            //}
+            // 情况 2：这是顾客的自然需求。顾客正眼巴巴等着你来修呢。
+            if (currentCustomer.currentState == AIBrain.CustomerState.HasNeed &&
+                     needs != null && needs.currentNeed == AIHasNeeds.AllNeeds.RepairPC)
+            {
+                // 调用统一的完成接口，清理需求状态并自动切回 Playing
+                needs.FinishNeed();
+            }
+        }
+
+        OnBrokenUpdate?.Invoke(isBroken);
+    }
 }

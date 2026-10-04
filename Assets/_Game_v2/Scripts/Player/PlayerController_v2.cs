@@ -28,6 +28,16 @@ public class PlayerController_v2 : MonoBehaviour
     }
     private void Update()
     {
+        if (UIManager.Instance != null && UIManager.Instance.isUIActive)
+        {
+            rb.velocity = Vector3.zero;
+            if (animator != null)
+            {
+                animator.SetBool("isWalking", false);
+            }
+            return;
+        }
+
         //先获取玩家输入
         float horizontal = Input.GetAxisRaw("Horizontal");
         float vertical = Input.GetAxisRaw("Vertical");

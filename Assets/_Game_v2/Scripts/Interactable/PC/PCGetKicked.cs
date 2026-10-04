@@ -16,15 +16,15 @@ public class PCGetKicked : MonoBehaviour, IKickable
     {
         if (pc == null) return;
 
-        // 状态翻转：好的变坏，坏的变好
+        // 状态翻转：好的变坏
         if (!pc.isBroken)
         {
             BreakPC();
         }
-        else
-        {
-            FixPC();
-        }
+        //else
+        //{
+        //    FixPC();
+        //}
 
         pc.OnPCBroken(pc.isBroken);
     }
@@ -50,36 +50,5 @@ public class PCGetKicked : MonoBehaviour, IKickable
         //        Debug.Log("玩家恶意破坏电脑，顾客被迫停机！");
         //    }
         //}
-    }
-
-    /// <summary>
-    /// 电脑修好的逻辑（玩家踢一脚坏电脑）
-    /// </summary>
-    public void FixPC()
-    {
-        pc.isBroken = false;
-
-        // 关闭冒烟特效
-        if (pc.brokenEffect != null) pc.brokenEffect.StopEffect();
-
-        // 连带影响：解决历史遗留问题
-        if (pc.currentCustomer != null)
-        {
-            AIHasNeeds needs = pc.currentCustomer.GetComponent<AIHasNeeds>();
-
-            //// 情况 1：这台电脑是之前被玩家恶意踢坏的。现在玩家良心发现给修好了。
-            //if (pc.currentCustomer.currentState == AIBrain.CustomerState.WaitingForRepair)
-            //{
-            //    pc.currentCustomer.ChangeState(AIBrain.CustomerState.Playing);
-            //    Debug.Log("电脑修好了，无辜顾客继续打游戏！");
-            //}
-            // 情况 2：这是顾客的自然需求。顾客正眼巴巴等着你来修呢。
-            if (pc.currentCustomer.currentState == AIBrain.CustomerState.HasNeed &&
-                     needs != null && needs.currentNeed == AIHasNeeds.AllNeeds.RepairPC)
-            {
-                // 调用统一的完成接口，清理需求状态并自动切回 Playing
-                needs.FinishNeed();
-            }
-        }
     }
 }

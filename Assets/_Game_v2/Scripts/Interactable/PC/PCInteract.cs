@@ -13,9 +13,18 @@ public class PCInteract : MonoBehaviour, IInteractable
 
     public void OnInteract(PlayerActionHandler player)
     {
+        if (pcStation.isBroken)
+        {
+            BaseUIPanel currentPanel = UIManager.Instance.OpenPanel(UIManager.Instance.qtePanel);
+            if(currentPanel != null)
+            {
+                currentPanel.currentPlayer = player;
+                player.currentRepairingPC = pcStation;
+            }
+            return; //电脑坏掉的情况
+        }
         if (pcStation.currentCustomer != null || pcStation.isOccupied) return; //电脑被占用的情况
         if (player.currentFollower == null) return; //当前没有跟随者的情况
-        if (pcStation.isBroken) return; //电脑坏掉的情况
 
         SeatCustomer(player);
     }

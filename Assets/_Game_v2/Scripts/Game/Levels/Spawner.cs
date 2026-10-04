@@ -1,9 +1,24 @@
 ﻿using System;
 using System.Collections;
 using UnityEngine;
+using System.Collections.Generic;
 
 public class Spawner : MonoBehaviour
 {
+    public static Spawner Instance { get; private set; }
+
+    private void Awake()
+    {
+        if (Instance != null && Instance != this)
+        {
+            Destroy(this.gameObject);
+        }
+        else
+        {
+            Instance = this;
+        }
+    }
+
     [Header("生成设置")]
     [Tooltip("要生成的顾客预制体")]
     public GameObject customerPrefab;
@@ -12,7 +27,10 @@ public class Spawner : MonoBehaviour
     public Transform spawnPoint;
 
     [Tooltip("顾客离开的位置（比如网吧大门）")]
-    public Transform exitPoint;
+    public List<Transform> exitPoint;
+
+    [Tooltip("顾客的排队目标位置")]
+    public Transform targetPosition;
 
     [Header("模型与材质")]
     [Tooltip("顾客身体的网格模型数组")]
@@ -162,6 +180,12 @@ public class Spawner : MonoBehaviour
 
             // 给生成的人物改个名字，方便在Hierarchy里查看
             customer.name = $"Char_{randomMesh.name}_{randomMaterial.name}";
+
+            Outline outline = customer.AddComponent<Outline>();
+            outline.OutlineMode = Outline.Mode.OutlineVisible;
+            outline.OutlineColor = Color.white;
+            outline.OutlineWidth = 5f;
+            outline.enabled = false; // 默认不显示轮廓，等需要时再打开
         }
         else
         {
@@ -176,7 +200,7 @@ public class Spawner : MonoBehaviour
         AIBrain brain = customer.GetComponent<AIBrain>();
         if (brain != null)
         {
-            brain.Initialized(exitPoint);
+            brain.Initialized(exitPoint[UnityEngine.Random.Range(0, exitPoint.Count)], targetPosition);
         }
     }
 
@@ -187,5 +211,10 @@ public class Spawner : MonoBehaviour
         {
             OnSpawnCompleted?.Invoke();
         }
+    }
+
+    private void OnDestroy()
+    {
+        Destroy(gameObject);
     }
 }

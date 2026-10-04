@@ -27,6 +27,7 @@ public class AIGetKicked : MonoBehaviour, IKickable
     private Coroutine recoveryCoroutine;
 
     private bool isKicked = false; // 标记是否已经被击飞
+    private Quaternion previousRotate;
 
     private void Awake()
     {
@@ -62,6 +63,7 @@ public class AIGetKicked : MonoBehaviour, IKickable
     public void GetKicked(Vector3 kickDir, float force)
     {
         isKicked = true;
+        previousRotate = transform.rotation; // 记录当前旋转角度，方便后续复原
 
         // 1. 关闭寻路代理和动画状态机，剥夺它对坐标的控制权
         if (agent != null) agent.enabled = false;
@@ -195,9 +197,6 @@ public class AIGetKicked : MonoBehaviour, IKickable
             transform.position = new Vector3(finalPos.x, transform.position.y, finalPos.z);
         }
 
-        // 瞬间扶正身体（防止复活后歪歪扭扭）
-        transform.rotation = Quaternion.identity;
-
         // 恢复动画机和日常物理状态
         if (animator != null) animator.enabled = true;
         if (ragdoll != null) ragdoll.ToggleRagdoll(false);
@@ -208,6 +207,9 @@ public class AIGetKicked : MonoBehaviour, IKickable
         if (hipsObstacle != null) hipsObstacle.enabled = false;
 
         ResetPhysicsState();
+
+        // 瞬间扶正身体（防止复活后歪歪扭扭）
+        transform.rotation = previousRotate;
 
         // 新增：彻底站起来后，把倒地状态改回 false
         isKicked = false;

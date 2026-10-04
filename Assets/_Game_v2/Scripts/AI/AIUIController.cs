@@ -55,12 +55,9 @@ public class AIUIController : MonoBehaviour
     private Vector3 targetScale;
     private Tween currentTween;
 
-    private AIBrain customerBrain;
-
     private void Awake()
     {
         targetScale = transform.localScale;
-        customerBrain = GetComponent<AIBrain>();
     }
 
     private void Start()
@@ -250,5 +247,14 @@ public class AIUIController : MonoBehaviour
             currentActiveIcon = null;
         }
         currentTween?.Kill();
+    }
+
+    public void CustomerLeave()
+    {
+        currentTween?.Kill();
+        if (currentActiveIcon != null)
+        {
+            Hide(currentActiveIcon.transform);
+        }
     }
 }
