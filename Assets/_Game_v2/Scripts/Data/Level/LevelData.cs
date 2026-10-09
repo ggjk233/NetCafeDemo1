@@ -53,6 +53,9 @@ public class LevelData : ScriptableObject
     [Tooltip("触发小偷或其他随机事件的频率 (0-1)")]
     public float eventFrequency = 0.1f;
 
+    [Header("本关可出售商品")]
+    public List<ItemData> availableItems = new List<ItemData>();
+
     // 提供一个便捷方法，自动算出这关总共多少人
     public int GetTotalCustomers()
     {

@@ -6,9 +6,14 @@ public class PCGetKicked : MonoBehaviour, IKickable
 {
     private PCStation pc;
 
+    [Header("音效设置")]
+    public AudioClip brokenSound;
+    public AudioSource audioSource;
+
     private void Awake()
     {
         pc = GetComponent<PCStation>();
+        audioSource = GetComponent<AudioSource>();
     }
 
     // 接收玩家 K 键的物理踢击
@@ -35,6 +40,11 @@ public class PCGetKicked : MonoBehaviour, IKickable
     public void BreakPC()
     {
         pc.isBroken = true;
+
+        if (brokenSound != null && audioSource != null)
+        {
+            audioSource.PlayOneShot(brokenSound);
+        }
 
         // 播放冒烟/碎屏特效
         if (pc.brokenEffect != null) pc.brokenEffect.PlayEffect();

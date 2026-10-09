@@ -20,6 +20,7 @@ public class CoinBehavior : MonoBehaviour
     [Header("拾取设置")]
     public int faceValue = 1; // 金币面值
     public string pickupTag = "Player"; // 用于检测的玩家的 Tag
+    public AudioClip pickupSound; // 拾取音效
 
     private Rigidbody rb;
     //private bool isSettled = false;   // 是否已经停稳
@@ -134,6 +135,10 @@ public class CoinBehavior : MonoBehaviour
         Debug.Log("吃到了金币！");
 
         // TODO: 可以在这里播放一个“金币消失”的小特效或者音效
+        if (pickupSound != null)
+        {
+            AudioManager.Instance.PlaySFX(pickupSound);
+        }
 
         // 从场上消失，回收进对象池
         PoolMgr.Instance.PushObj(gameObject);

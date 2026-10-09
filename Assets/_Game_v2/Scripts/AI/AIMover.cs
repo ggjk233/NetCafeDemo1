@@ -18,6 +18,10 @@ public class AIMover : MonoBehaviour
     [Header("当前移速")]
     public float currentSpeed;
 
+    [Header("音效设置")]
+    public AudioClip walkSound;       // 行走音效
+    public AudioSource audioSource;   // 音频源
+
     public NavMeshAgent agent { get; private set; }
     private Animator animator;
 
@@ -27,6 +31,7 @@ public class AIMover : MonoBehaviour
         agent.updateRotation = false;//关闭自动旋转，使用自定义旋转逻辑
 
         animator = GetComponent<Animator>();
+        audioSource = GetComponent<AudioSource>();
     }
     private void Start()
     {
@@ -70,5 +75,14 @@ public class AIMover : MonoBehaviour
     public void SetTarget(Transform target)//设置寻路目标，供外部调用
     {
         this.target = target;
+    }
+
+    public void PlayWalkSound()//播放行走音效
+    {
+        if (walkSound != null && audioSource != null)
+        {
+            audioSource.clip = walkSound;
+            audioSource.Play();
+        }
     }
 }

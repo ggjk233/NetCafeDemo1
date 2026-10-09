@@ -7,6 +7,10 @@ public class TrashcanInteract : MonoBehaviour, IInteractable, IHoverable
     public Animator animator;
     private TrashcanGetKicked tgk;
 
+    [Header("音效设置")]
+    [SerializeField] private AudioClip _interactSound;
+    public AudioClip interactSound => _interactSound;
+
     private void Awake()
     {
         animator = GetComponent<Animator>();

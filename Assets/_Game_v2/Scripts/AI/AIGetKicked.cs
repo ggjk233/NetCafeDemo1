@@ -24,6 +24,9 @@ public class AIGetKicked : MonoBehaviour, IKickable
     [Tooltip("速度低于多少才算安静")]
     public float recoveryVelocityThreshold = 0.5f; // 速度低于多少才算安静
 
+    [Header("受击音效")]
+    public AudioClip kickSound; // 被击飞的音效
+
     private Coroutine recoveryCoroutine;
 
     private bool isKicked = false; // 标记是否已经被击飞
@@ -80,6 +83,11 @@ public class AIGetKicked : MonoBehaviour, IKickable
             {
                 brain.currentPlayer.currentFollower = null;
             }
+        }
+
+        if (kickSound != null)
+        {
+            AudioManager.Instance.PlaySFX(kickSound);
         }
 
         // 2. 触发布娃娃

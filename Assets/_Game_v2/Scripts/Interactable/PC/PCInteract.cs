@@ -6,13 +6,23 @@ public class PCInteract : MonoBehaviour, IInteractable
 {
     private PCStation pcStation;
 
+    [Header("音效设置")]
+    [SerializeField] private AudioClip interactSuccessSound;
+    [SerializeField] private AudioClip interactFailSound;
+
+    private AudioClip _interactSound;
+    public AudioClip interactSound => _interactSound;
+
     private void Awake()
     {
         pcStation = GetComponent<PCStation>();
+        _interactSound = interactFailSound;
     }
 
     public void OnInteract(PlayerActionHandler player)
     {
+        if (interactFailSound != null) _interactSound = interactFailSound; // 默认交互失败音效
+
         if (pcStation.isBroken)
         {
             BaseUIPanel currentPanel = UIManager.Instance.OpenPanel(UIManager.Instance.qtePanel);
@@ -20,6 +30,7 @@ public class PCInteract : MonoBehaviour, IInteractable
             {
                 currentPanel.currentPlayer = player;
                 player.currentRepairingPC = pcStation;
+                if (interactSuccessSound != null) _interactSound = interactSuccessSound;
             }
             return; //电脑坏掉的情况
         }
@@ -27,6 +38,8 @@ public class PCInteract : MonoBehaviour, IInteractable
         if (player.currentFollower == null) return; //当前没有跟随者的情况
 
         SeatCustomer(player);
+
+        if (interactSuccessSound != null) _interactSound = interactSuccessSound;
     }
 
     private void SeatCustomer(PlayerActionHandler player)

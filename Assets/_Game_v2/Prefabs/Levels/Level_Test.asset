@@ -29,9 +29,12 @@ MonoBehaviour:
     spawnVariance: 2
     timeToNextWave: 0
   maxConcurrentCustomers: 10
-  targetMoney: 0
-  targetCustomers: 0
+  targetMoney: 100
+  targetCustomers: 10
   maxLives: 3
   timeLimit: 300
   rewardMoney: 10
   eventFrequency: 0.1
+  availableItems:
+  - {fileID: 11400000, guid: 92bb3631996c2364aa57848d75ed162c, type: 2}
+  - {fileID: 11400000, guid: e97d0557ad131394180c1976bc942649, type: 2}

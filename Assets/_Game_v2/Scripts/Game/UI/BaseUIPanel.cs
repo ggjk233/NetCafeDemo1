@@ -33,8 +33,6 @@ public abstract class BaseUIPanel : MonoBehaviour
     /// </summary>
     public virtual void HidePanel()
     {
-        UIManager.Instance.isUIActive = false;
-        gameObject.SetActive(false);
         OnPanelClosed();
     }
 

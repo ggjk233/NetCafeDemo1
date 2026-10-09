@@ -13,6 +13,10 @@ public class BoxInteract : MonoBehaviour, IInteractable
     public ParticleSystem openVFX;
     public float spawnOffset;
 
+    [Header("音效设置")]
+    [SerializeField] private AudioClip _interactSound;
+    public AudioClip interactSound => _interactSound;
+
     public void OnInteract(PlayerActionHandler player)
     {
         if (isOpen) return;

@@ -164,6 +164,12 @@ public class AIBrain : MonoBehaviour
                 return;
             }
 
+            // 进入状态的时候判断一次，此时的玩家是否正被其他顾客跟随，如果不是，则绑定当前玩家
+            else if (currentPlayer != null && currentPlayer.currentFollower == null)
+            {
+                currentPlayer.currentFollower = this;
+            }
+
             uiController.ChangeState(AIUIState.Following); // 切换 UI 状态为“跟随中”
         }// 跟随状态：将其目标设置为玩家
         else if (currentState == CustomerState.Playing)
@@ -219,7 +225,7 @@ public class AIBrain : MonoBehaviour
             // 开始最终结账
             if (aiPatience.currentPatience != 0 && !aiRewards.rewardsSpawned)
             {
-                aiRewards.SpawnRewards();
+                aiRewards.SpawnRewards(aiRewards.GetTotalCoinCount());
 
                 aiParticles.PlayParticle(AIParticleType.Like);
             }
@@ -241,6 +247,10 @@ public class AIBrain : MonoBehaviour
                 currentPC.OnBrokenUpdate -= this.IsPCBroken; // 解除事件订阅
                 currentPC = null; // 抹除记录
             }
+            if (currentPlayer != null && currentPlayer.currentFollower == this)
+            {
+                currentPlayer.currentFollower = null;
+            }
 
             // 3. 将 mover 的目标设置为大门口！
             if (mover != null && mover.agent != null)
@@ -259,9 +269,20 @@ public class AIBrain : MonoBehaviour
                 aiHasNeeds.FinishNeed();
                 return;
             }
+
+            if (aiHasNeeds.currentNeed == AIHasNeeds.AllNeeds.Order)
+            {
+                uiController.ChangeState(AIUIState.Ordering);
+                return;
+            }
         }// 需求状态：这里负责处理一些特殊边角情况
         else if (currentState == CustomerState.WaitingForRepair)
         {
+            if (currentState == CustomerState.HasNeed && aiHasNeeds.currentNeed == AIHasNeeds.AllNeeds.Order)
+            {
+                return; // 如果顾客的需求是点餐，则不受电脑损坏影响，继续等待玩家带领
+            }
+
             // 寻路处理：开始靠近电脑，同时保留一点距离
             if (mover != null && mover.agent != null)
             {

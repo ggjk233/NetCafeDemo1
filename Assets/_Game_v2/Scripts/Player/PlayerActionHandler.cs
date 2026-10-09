@@ -18,6 +18,9 @@ public class PlayerActionHandler : MonoBehaviour
     public Transform root;
     public Vector3 offset;
 
+    [Header("默认交互音效")]
+    public AudioClip interactSound;       // 交互音效
+
     // 运行时显示的物品实体（从对象池拿出）
     private GameObject currentHeldVisual;
 
@@ -54,6 +57,16 @@ public class PlayerActionHandler : MonoBehaviour
         if (targetInteractable != null)
         {
             targetInteractable.OnInteract(this);
+
+            // 播放交互音效
+            if (targetInteractable.interactSound != null)
+            {
+                AudioManager.Instance.PlaySFX(targetInteractable.interactSound);
+            }
+            else
+            {
+                AudioManager.Instance.PlaySFX(interactSound);
+            }
             return; // 交互成功，结束
         }
 

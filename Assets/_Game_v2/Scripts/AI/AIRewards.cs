@@ -16,6 +16,10 @@ public class AIRewards : MonoBehaviour
 
     [Tooltip("每完成顾客的一个需求，额外奖励的金币数量")]
     public int bonusCoinPerNeed = 1;
+    
+    [Header("音效设置")]
+    public AudioClip rewardSound; // 奖励生成音效
+    private AudioSource audioSource;
 
     // 最终计算出的总金币数
     private int totalCoinCount;
@@ -25,6 +29,7 @@ public class AIRewards : MonoBehaviour
     private void Awake()
     {
         totalCoinCount = baseCoinCount; // 初始化为保底值
+        audioSource = GetComponent<AudioSource>();
     }
 
     /// <summary>
@@ -38,10 +43,22 @@ public class AIRewards : MonoBehaviour
         Debug.Log($"[奖励系统] 顾客准备结账。保底: {baseCoinCount}, 增加: {bonusCoinPerNeed}, 最终应爆金币: {totalCoinCount}枚");
     }
 
+    public int GetTotalCoinCount()
+    {
+        rewardsSpawned = true; // 标记最终奖励已经生成过
+
+        if (rewardSound != null && audioSource != null)
+        {
+            audioSource.PlayOneShot(rewardSound);
+        }
+
+        return totalCoinCount;
+    }
+
     /// <summary>
     /// 真正的“爆金币”执行方法
     /// </summary>
-    public void SpawnRewards()
+    public void SpawnRewards(int coinCount)
     {
         if (coinPrefab == null)
         {
@@ -53,7 +70,7 @@ public class AIRewards : MonoBehaviour
         Vector3 spawnPos = spawnPoint != null ? spawnPoint.position + spawnOffset : transform.position + Vector3.up * 1f;
 
         // 循环生成最终数量的金币
-        for (int i = 0; i < totalCoinCount; i++)
+        for (int i = 0; i < coinCount; i++)
         {
             // 通过对象池获取金币
             GameObject coin = PoolMgr.Instance.GetObj(coinPrefab);
@@ -68,8 +85,6 @@ public class AIRewards : MonoBehaviour
                 coin.transform.position = spawnPos;
             }
         }
-
-        rewardsSpawned = true; // 标记奖励已经生成过
     }
 
     // --- 预留给未来的功能扩展 ---

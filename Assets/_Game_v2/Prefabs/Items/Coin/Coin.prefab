@@ -32,7 +32,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: -0.20056494, y: 0, z: 0, w: 0.9796805}
   m_LocalPosition: {x: -2.38, y: 1.702, z: -3.86}
-  m_LocalScale: {x: 2, y: 2.6, z: 2}
+  m_LocalScale: {x: 2.5, y: 3, z: 2.5}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 0}
@@ -175,4 +175,6 @@ MonoBehaviour:
   outwardForceMax: 4
   physicsCollider: {fileID: 4972778351193860715}
   pickupTrigger: {fileID: 3266698272089219650}
+  faceValue: 1
   pickupTag: Player
+  pickupSound: {fileID: 8300000, guid: ffb159a21c8a04135a5616979c828fab, type: 3}

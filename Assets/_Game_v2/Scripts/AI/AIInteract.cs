@@ -5,21 +5,53 @@ using UnityEngine;
 public class AIInteract : MonoBehaviour, IInteractable
 {
     private AIBrain customer;
+    private AIHasNeeds hasNeeds;
 
     public float stoppingDistance = 1.3f; // 顾客与玩家之间的停止距离
+
+    [Header("音效设置")]
+    [SerializeField] private AudioClip interactSuccessSound;
+    [SerializeField] private AudioClip interactFailSound;
+
+    private AudioClip _interactSound;
+    public AudioClip interactSound => _interactSound;
 
     private void Awake()
     {
         customer = GetComponent<AIBrain>();
+        hasNeeds = GetComponent<AIHasNeeds>();
     }
 
     public void OnInteract(PlayerActionHandler player)
     {
+        if (interactFailSound != null) _interactSound = interactFailSound;
+
+        if (customer.currentState == AIBrain.CustomerState.Stunned) return;
+
         // 这个顾客正在排队或是正在等待引导，被交互后便会进入跟随状态
         if (customer.currentState == AIBrain.CustomerState.Queuing ||
             customer.currentState == AIBrain.CustomerState.WaitingForGuide)
         {
             Following(player);
+
+            if (interactSuccessSound != null) _interactSound = interactSuccessSound;
+        }
+
+        // 当前顾客正在点餐
+        if (customer.currentState == AIBrain.CustomerState.HasNeed ||
+            hasNeeds.currentNeed == AIHasNeeds.AllNeeds.Order)
+        {
+            if (player.currentHeldItem == null ||
+                player.currentHeldItem != hasNeeds.currentOrder ||
+                hasNeeds.currentOrder == null) return;
+
+            if (player.currentHeldItem != null && player.currentHeldItem == hasNeeds.currentOrder)
+            {
+                // 处理顾客收到正确物品的逻辑
+                hasNeeds.FinishNeed();
+                player.ChangeHeldItem(null); // 玩家手上物品清空
+                if (interactSuccessSound != null) _interactSound = interactSuccessSound;
+            }
         }
     }
 

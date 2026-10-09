@@ -15,7 +15,7 @@ public class UIManager : MonoBehaviour
     [Header("UI 面板引用")]
     // 把你在 Canvas 下提前摆好、隐藏起来的 UI 面板拖到这里
     public BaseUIPanel shopPanel;
-    public BaseUIPanel foodPanel;
+    public BaseUIPanel VendingPanel;
     public BaseUIPanel qtePanel;
 
     // 记录当前正在打开的是哪个面板，把键盘输入权交给它

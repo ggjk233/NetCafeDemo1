@@ -24,6 +24,8 @@ public class AIUIController : MonoBehaviour
     public GameObject waitingForRepairStatePrefab;
     public GameObject waitingForGuideStatePrefab;
     public GameObject waitingForPCStatePrefab;
+    public GameObject orderingStatePrefab;
+    private SpriteRenderer orderingState_icon;
 
     [Header("情绪图标预制体 (随机池)")]
     [Tooltip("打完游戏开心的表情池")]
@@ -49,8 +51,10 @@ public class AIUIController : MonoBehaviour
     private bool isPlayerNear = false;   // 状态显示锁（雷达范围）
     private bool isShowingEmotion = false; // 情绪优先锁（最高级）
     private float emotionTimer = 0f;
+    private bool isOrderingState = false; // 当前是否是点餐状态
 
     private Camera mainCamera;
+    private AIHasNeeds aiHasNeeds;
 
     private Vector3 targetScale;
     private Tween currentTween;
@@ -58,6 +62,9 @@ public class AIUIController : MonoBehaviour
     private void Awake()
     {
         targetScale = transform.localScale;
+        aiHasNeeds = GetComponent<AIHasNeeds>();
+
+        orderingState_icon = orderingStatePrefab?.GetComponent<SpeechBubble>()?.icon;
     }
 
     private void Start()
@@ -78,8 +85,19 @@ public class AIUIController : MonoBehaviour
             case AIUIState.WaitingForRepair: activeStatePrefab = waitingForRepairStatePrefab; break;
             case AIUIState.WaitingForGuide: activeStatePrefab = waitingForGuideStatePrefab; break;
             case AIUIState.WaitingForPC: activeStatePrefab = waitingForPCStatePrefab; break;
+            case AIUIState.Ordering: activeStatePrefab = orderingStatePrefab; break;
             default: activeStatePrefab = null; break;
         }
+
+        if (newState == AIUIState.Ordering)
+        {
+            isOrderingState = true;
+        }
+        else
+        {
+            isOrderingState = false;
+        }
+
         UpdateDisplay(); // 刷新显示
     }
 
@@ -125,7 +143,7 @@ public class AIUIController : MonoBehaviour
         GameObject targetPrefab = null;
 
         if (isShowingEmotion) targetPrefab = currentEmotionPrefab;
-        else if (isPlayerNear) targetPrefab = activeStatePrefab;
+        else if (isPlayerNear || isOrderingState) targetPrefab = activeStatePrefab;
 
         if (targetPrefab != currentShowingPrefab)
         {
@@ -152,6 +170,17 @@ public class AIUIController : MonoBehaviour
                 }
 
                 currentActiveIcon = PoolMgr.Instance.GetObj(targetPrefab);
+
+                SpeechBubble bubble = currentActiveIcon.GetComponent<SpeechBubble>();
+                if (bubble != null && bubble.icon != null && aiHasNeeds != null)
+                {
+                    // 如果是点餐状态，动态更新图标
+                    if (isOrderingState)
+                    {
+                        bubble.icon.sprite = aiHasNeeds.GetCurrentNeed().icon;
+                    }
+                }
+
                 Show(currentActiveIcon.transform);
             }
 

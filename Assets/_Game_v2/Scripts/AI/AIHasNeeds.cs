@@ -12,14 +12,14 @@ public class AIHasNeeds : MonoBehaviour
         Order,// 点餐
     }
 
-    private static readonly AllNeeds[] ValidNeeds = { AllNeeds.RepairPC };
+    private static readonly AllNeeds[] ValidNeeds = { AllNeeds.RepairPC , AllNeeds.Order};
 
     [Header("上机需求设置")]
     public float minPlayTime = 15f;
     public float maxPlayTime = 30f;
 
-    [Header("点餐需求设置")]
-    public MenuDatabase menu;// 可以点的菜单
+    //[Header("点餐需求设置")]
+    //public MenuDatabase menu;// 可以点的菜单
 
     [Header("需求相关设置")]
     public int maxNeedsCount = 3; // 最多可以触发几次需求
@@ -35,13 +35,17 @@ public class AIHasNeeds : MonoBehaviour
     [HideInInspector] public float targetPlayTime = 0f;
     [HideInInspector] public bool playStart = false;
 
+    public ItemData currentOrder;
+
     private AIBrain brain;
     private AIRewards rewards;
+    private AIUIController uiController;
 
     private void Awake()
     {
         brain = GetComponent<AIBrain>();
         rewards = GetComponent<AIRewards>();
+        uiController = GetComponent<AIUIController>();
     }
 
     public void OnPlaySessionEnded()
@@ -79,7 +83,10 @@ public class AIHasNeeds : MonoBehaviour
             }
             else if (currentNeed == AllNeeds.Order)
             {
-                // TODO: 头顶亮起食物气泡...
+                List<ItemData> availableItems = LevelManager.Instance.GetCurrentAvailableItems();
+                int randomOrderIndex = Random.Range(0, availableItems.Count);
+
+                currentOrder = availableItems[randomOrderIndex]; 
             }
 
             // 告诉大脑切入需求状态
@@ -100,6 +107,20 @@ public class AIHasNeeds : MonoBehaviour
     /// </summary>
     public void FinishNeed()
     {
+        if (currentNeed == AllNeeds.None) return;
+
+        // 点餐需求
+        if (currentNeed == AllNeeds.Order)
+        {
+            rewards.SpawnRewards(currentOrder.price);
+        }
+        else if (currentNeed == AllNeeds.RepairPC)
+        {
+            rewards.SpawnRewards(Random.Range(1, 3));
+        }
+
+        // 恢复需求状态
+        currentOrder = null;
         currentNeedsCount++;
         currentNeed = AllNeeds.None;
 
@@ -108,5 +129,12 @@ public class AIHasNeeds : MonoBehaviour
 
         // 增加结账奖励
         rewards.IncreaseFinalRewards();
+    }
+
+    public ItemData GetCurrentNeed()
+    {
+        if (currentNeed != AllNeeds.Order || currentOrder == null) return null;
+
+        return currentOrder;
     }
 }

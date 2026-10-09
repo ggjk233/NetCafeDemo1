@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 using UnityEngine;
 
 public enum LevelState
@@ -214,5 +215,18 @@ public class LevelManager : MonoBehaviour
         currentState = LevelState.Failed;
         OnLevelFailed?.Invoke();
         Debug.Log("【关卡管理】本日结算：KPI 未达标，破产！进入重新挑战界面...");
+    }
+
+    public List<ItemData> GetCurrentAvailableItems()
+    {
+        if (currentLevelData != null)
+        {
+            return currentLevelData.availableItems;
+        }
+        else
+        {
+            Debug.LogWarning("Current level data is not set.");
+            return new List<ItemData>();
+        }
     }
 }
