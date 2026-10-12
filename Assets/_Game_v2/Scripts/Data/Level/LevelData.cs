@@ -56,6 +56,9 @@ public class LevelData : ScriptableObject
     [Header("本关可出售商品")]
     public List<ItemData> availableItems = new List<ItemData>();
 
+    [Header("本关商店商品")]
+    public List<ItemData> shopItems = new List<ItemData>();
+
     // 提供一个便捷方法，自动算出这关总共多少人
     public int GetTotalCustomers()
     {

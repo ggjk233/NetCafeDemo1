@@ -43,6 +43,9 @@ public class LevelManager : MonoBehaviour
     public static Action OnLevelFailed;   // 破产
     public static Action OnLevelSuccess;  // 结算
 
+    // 准备一个静态列表，存放全场所有的金币
+    public static List<CoinBehavior> AllActiveCoins = new List<CoinBehavior>();
+
     private void OnEnable()
     {
         Spawner.OnSpawnCompleted += HandleTimeOut;
@@ -161,6 +164,9 @@ public class LevelManager : MonoBehaviour
         if (isMoneyMet && isCustomersMet)
         {
             isTargetReached = true;
+
+            if (timeRemaining == 0) return;
+            
             OnTargetReached?.Invoke(); // 广播达标！
             Debug.Log("【关卡管理】今日 KPI 已完成！进入狂欢时间，UI 可显示[提前下班]按钮！");
         }
@@ -175,6 +181,21 @@ public class LevelManager : MonoBehaviour
     /// </summary>
     private void HandleTimeOut()
     {
+        int money = 0;
+        // 遍历场上还没吃到的所有金币
+        for (int i = AllActiveCoins.Count - 1; i >= 0; i--)
+        {
+            CoinBehavior currentCoin = AllActiveCoins[i];
+
+            money += currentCoin.faceValue;
+            AllActiveCoins.Remove(currentCoin);
+            PoolMgr.Instance.PushObj(currentCoin.gameObject);
+        }
+
+        MoneyManager.Instance.AddMoney(money);
+        AddMoney(money);
+        CheckTargetCondition();
+
         // 时间到了，查查今天的账本达标没有？
         if (isTargetReached)
         {

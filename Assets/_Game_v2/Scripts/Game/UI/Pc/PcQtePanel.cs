@@ -23,6 +23,8 @@ public class PcQtePanel : BaseUIPanel
     [Header("箭头交互动画设置")]
     public float arrowPunchAngle = 45f;     // 按下时箭头的Z轴瞬时偏移角度
     public float arrowRecoilDuration = 0.4f;// 恢复原角度的动画耗时
+    private Vector3 originalQteArrowIconScale;
+    private float originalInteractTolerance;
     private float originalArrowRotationZ;   // 记录箭头初始Z轴角度
     private bool isArrowAnimating = false;  // 标记是否正在播放动画（作为按键冷却）
 
@@ -31,6 +33,7 @@ public class PcQtePanel : BaseUIPanel
     public int maxQteCount = 5;        // 最大生成数量
     public float qteSpawnRange = 180f; // QTE生成的坐标范围界限 (建议略小于箭头的移动范围)
     public float minQteSpacing = 50f;  // QTE之间的最小间隔，防止重叠
+    private int thisSpawnCount;
 
     [Header("交互设置")]
     public float interactTolerance = 30f; // 判定成功的容错距离 (箭头和QTE的X轴距离小于此值算成功)
@@ -52,6 +55,8 @@ public class PcQtePanel : BaseUIPanel
 
     private void Awake()
     {
+        thisSpawnCount = 0;
+
         // 记录面板在场景中的初始缩放比例
         originalScale = transform.localScale;
 
@@ -60,6 +65,13 @@ public class PcQtePanel : BaseUIPanel
 
         // 记录箭头的初始 Z 轴角度
         originalArrowRotationZ = arrowRect.localEulerAngles.z;
+
+        originalInteractTolerance = interactTolerance;
+
+        if (arrowRect != null)
+        {
+            originalQteArrowIconScale = arrowRect.localScale;
+        }
     }
 
     private void Update()
@@ -108,7 +120,11 @@ public class PcQtePanel : BaseUIPanel
         transform.DOScale(Vector3.zero, fadeOutDuration).SetEase(Ease.InBack).OnComplete(() =>
         {
             isPanelActive = false;
+            currentPlayer = null;
+
             ClearQTEs(); // 清理残留的 QTE
+            RestoreQteModifier();
+
             gameObject.SetActive(false);
             UIManager.Instance.isUIActive = false;
         });
@@ -117,6 +133,8 @@ public class PcQtePanel : BaseUIPanel
     protected override void OnPanelOpened()
     {
         InitQTE();
+
+        ApplyQteModifier();
 
         if (openSound != null)
         {
@@ -149,6 +167,7 @@ public class PcQtePanel : BaseUIPanel
 
         // 决定本次生成的圆圈数量
         int spawnCount = Random.Range(minQteCount, maxQteCount + 1);
+        thisSpawnCount = spawnCount;
 
         for (int i = 0; i < spawnCount; i++)
         {
@@ -218,6 +237,7 @@ public class PcQtePanel : BaseUIPanel
         if (!isPanelActive) return;
 
         float arrowX = arrowRect.anchoredPosition.x;
+        bool ishit = false;
 
         for (int i = unhitQtes.Count - 1; i >= 0; i--)
         {
@@ -245,13 +265,15 @@ public class PcQtePanel : BaseUIPanel
                 if (unhitQtes.Count == 0)
                 {
                     Debug.Log("QTE 全部完成！");
-                    currentPlayer.currentRepairingPC?.FixPC(); // 修好电脑
+                    currentPlayer.currentRepairingPC?.FixPC(thisSpawnCount); // 修好电脑
                     HidePanel(); // 完成后自动关闭面板
                 }
 
-                return; // 一次按键只判定一次成功，防止重叠时一键双连
+                ishit = true;
             }
         }
+
+        if (ishit) return;
 
         // 如果代码走到这里，说明按下了按键但是没有命中任何圆圈
         Debug.Log("未命中！");
@@ -292,6 +314,38 @@ public class PcQtePanel : BaseUIPanel
                 // 动画播放结束，解除按键锁定
                 isArrowAnimating = false;
             });
+    }
+
+    private void ApplyQteModifier()
+    {
+        RestoreQteModifier();
+
+        PcQteModifier modifier = currentPlayer != null
+            ? currentPlayer.GetComponent<PcQteModifier>()
+            : null;
+
+        if (modifier == null)
+        {
+            return;
+        }
+
+        interactTolerance = originalInteractTolerance + modifier.interactToleranceBonus;
+
+        if (arrowRect != null)
+        {
+            arrowRect.localScale =
+                originalQteArrowIconScale * modifier.arrowScaleMultiplier;
+        }
+    }
+
+    private void RestoreQteModifier()
+    {
+        interactTolerance = originalInteractTolerance;
+
+        if (arrowRect != null)
+        {
+            arrowRect.localScale = originalQteArrowIconScale;
+        }
     }
 
 }

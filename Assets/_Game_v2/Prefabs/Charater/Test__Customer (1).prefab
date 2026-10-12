@@ -517,11 +517,13 @@ MonoBehaviour:
   maxNeedsCount: 3
   needProbability: 50
   currentNeed: 0
+  fixIcon: {fileID: 21300000, guid: 5ec927e912359b04db08d1c7ba69c6fc, type: 3}
   currentNeedsCount: 0
   currentPlayTimer: 0
   targetPlayTime: 0
   playStart: 0
   currentOrder: {fileID: 0}
+  currentNeedIcon: {fileID: 0}
 --- !u!114 &2792771829651894547
 MonoBehaviour:
   m_ObjectHideFlags: 0

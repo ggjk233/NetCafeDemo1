@@ -25,12 +25,21 @@ public class PCInteract : MonoBehaviour, IInteractable
 
         if (pcStation.isBroken)
         {
-            BaseUIPanel currentPanel = UIManager.Instance.OpenPanel(UIManager.Instance.qtePanel);
-            if(currentPanel != null)
+            BaseUIPanel qtePanel = UIManager.Instance.qtePanel;
+            if (qtePanel != null)
             {
-                currentPanel.currentPlayer = player;
-                player.currentRepairingPC = pcStation;
-                if (interactSuccessSound != null) _interactSound = interactSuccessSound;
+                // OpenPanel 会同步执行面板打开逻辑，所以要提前赋值
+                qtePanel.currentPlayer = player;
+
+                BaseUIPanel currentPanel = UIManager.Instance.OpenPanel(qtePanel);
+                if (currentPanel != null)
+                {
+                    player.currentRepairingPC = pcStation;
+                    if (interactSuccessSound != null)
+                    {
+                        _interactSound = interactSuccessSound;
+                    }
+                }
             }
             return; //电脑坏掉的情况
         }

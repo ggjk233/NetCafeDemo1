@@ -46,16 +46,37 @@ public class MoneyManager : MonoBehaviour
     {
         if (amount <= 0) return false;
 
-        if (currentMoney >= amount)
+        // 总金额不足时，交易失败且不修改任何余额
+        if (currentMoney < amount)
         {
-            currentMoney -= amount;
-            OnMoneyChanged?.Invoke(currentMoney);
-            // SaveData();
-            return true;
+            Debug.LogWarning("金钱不足，扣费失败！");
+            return false;
         }
 
-        Debug.LogWarning("金钱不足，扣费失败！");
-        return false;
+        LevelManager levelManager = LevelManager.Instance;
+
+        if (levelManager != null && levelManager.currentMoney > 0)
+        {
+            // 本局金额优先抵扣，最多扣到 0
+            int amountFromLevel = levelManager.currentMoney < amount
+                ? levelManager.currentMoney
+                : amount;
+
+            levelManager.currentMoney -= amountFromLevel;
+
+            int targetMoney = levelManager.currentLevelData != null
+                ? levelManager.currentLevelData.targetMoney
+                : 0;
+
+            LevelManager.OnMoneyChanged?.Invoke(levelManager.currentMoney, targetMoney);
+        }
+
+        // 总金额始终扣除消费全额
+        currentMoney -= amount;
+        OnMoneyChanged?.Invoke(currentMoney);
+        // SaveData();
+
+        return true;
     }
 
     public void SetMoney(int amount)

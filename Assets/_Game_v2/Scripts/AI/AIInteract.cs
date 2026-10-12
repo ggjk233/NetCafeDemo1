@@ -33,8 +33,6 @@ public class AIInteract : MonoBehaviour, IInteractable
             customer.currentState == AIBrain.CustomerState.WaitingForGuide)
         {
             Following(player);
-
-            if (interactSuccessSound != null) _interactSound = interactSuccessSound;
         }
 
         // 当前顾客正在点餐
@@ -59,6 +57,8 @@ public class AIInteract : MonoBehaviour, IInteractable
     {
         if (player.currentFollower == null)
         {
+            if (interactSuccessSound != null) _interactSound = interactSuccessSound;
+
             // 玩家端的状态更新：把他记在小本子上，说明我正在带他
             player.currentFollower = customer;
 

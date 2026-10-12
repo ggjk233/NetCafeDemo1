@@ -38,6 +38,14 @@ public class CoinBehavior : MonoBehaviour
         // OnEnable 只负责开关和标志位重置，绝对不要在这里加力！
         if (physicsCollider != null) physicsCollider.enabled = true;
         if (pickupTrigger != null) pickupTrigger.enabled = true;
+
+        if (LevelManager.Instance != null)
+        {
+            if (!LevelManager.AllActiveCoins.Contains(this))
+            {
+                LevelManager.AllActiveCoins.Add(this);
+            }
+        }
     }
 
     /// <summary>
@@ -131,6 +139,11 @@ public class CoinBehavior : MonoBehaviour
         // 通知全局金钱管理器增加金钱
         MoneyManager.Instance.AddMoney(faceValue);
         LevelManager.Instance.AddMoney(faceValue);
+
+        if (LevelManager.Instance != null)
+            // 金币被吃掉或隐藏时，把自己移出列表
+            if (LevelManager.AllActiveCoins.Contains(this))
+                LevelManager.AllActiveCoins.Remove(this);
 
         Debug.Log("吃到了金币！");
 

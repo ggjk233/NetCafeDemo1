@@ -30,7 +30,7 @@ MonoBehaviour:
     timeToNextWave: 0
   maxConcurrentCustomers: 10
   targetMoney: 100
-  targetCustomers: 10
+  targetCustomers: 12
   maxLives: 3
   timeLimit: 300
   rewardMoney: 10
@@ -38,3 +38,7 @@ MonoBehaviour:
   availableItems:
   - {fileID: 11400000, guid: 92bb3631996c2364aa57848d75ed162c, type: 2}
   - {fileID: 11400000, guid: e97d0557ad131394180c1976bc942649, type: 2}
+  shopItems:
+  - {fileID: 11400000, guid: 9d4d88197e29a534caee4c7499226135, type: 2}
+  - {fileID: 11400000, guid: d6716fafcda963340951e6ff85295581, type: 2}
+  - {fileID: 11400000, guid: 8e6c94831cd39c64ba732983b7c4535a, type: 2}

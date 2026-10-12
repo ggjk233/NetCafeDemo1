@@ -30,12 +30,16 @@ public class AIHasNeeds : MonoBehaviour
     [Header("当前状态监控")]
     public AllNeeds currentNeed = AllNeeds.None; // 当前触发的需求
 
+    [Header("特殊需求图标")]
+    public Sprite fixIcon; // 修电脑图标
+
     [HideInInspector] public int currentNeedsCount = 0; // 当前已经触发了多少次需求
     [HideInInspector] public float currentPlayTimer = 0f;
     [HideInInspector] public float targetPlayTime = 0f;
     [HideInInspector] public bool playStart = false;
 
-    public ItemData currentOrder;
+    public ItemData currentOrder; // 当前点餐需求的订单数据
+    public Sprite currentNeedIcon;
 
     private AIBrain brain;
     private AIRewards rewards;
@@ -75,6 +79,7 @@ public class AIHasNeeds : MonoBehaviour
                 {
                     PCGetKicked pcCombat = brain.currentPC.GetComponent<PCGetKicked>();
                     if (pcCombat != null) pcCombat.BreakPC();
+                    currentNeedIcon = fixIcon;
                 }
             }
             else if (currentNeed == AllNeeds.UseWC)
@@ -87,6 +92,7 @@ public class AIHasNeeds : MonoBehaviour
                 int randomOrderIndex = Random.Range(0, availableItems.Count);
 
                 currentOrder = availableItems[randomOrderIndex]; 
+                currentNeedIcon = currentOrder.icon;
             }
 
             // 告诉大脑切入需求状态
@@ -114,13 +120,27 @@ public class AIHasNeeds : MonoBehaviour
         {
             rewards.SpawnRewards(currentOrder.price);
         }
-        else if (currentNeed == AllNeeds.RepairPC)
+
+        ResetState();
+    }
+
+    public void FinishNeed(int amount)
+    {
+        if (currentNeed == AllNeeds.None) return;
+
+        if (currentNeed == AllNeeds.RepairPC)
         {
-            rewards.SpawnRewards(Random.Range(1, 3));
+            rewards.SpawnRewards(amount);
         }
 
+        ResetState();
+    }
+
+    private void ResetState()
+    {
         // 恢复需求状态
         currentOrder = null;
+        currentNeedIcon = null;
         currentNeedsCount++;
         currentNeed = AllNeeds.None;
 
@@ -131,10 +151,8 @@ public class AIHasNeeds : MonoBehaviour
         rewards.IncreaseFinalRewards();
     }
 
-    public ItemData GetCurrentNeed()
+    public Sprite GetCurrentNeedIcon()
     {
-        if (currentNeed != AllNeeds.Order || currentOrder == null) return null;
-
-        return currentOrder;
+        return currentNeedIcon;
     }
 }

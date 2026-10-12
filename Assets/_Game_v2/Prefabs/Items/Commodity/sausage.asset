@@ -1,0 +1,25 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b3b2c1b50877b83448e7f1ec2b8a96ff, type: 3}
+  m_Name: sausage
+  m_EditorClassIdentifier: 
+  id: 2
+  itemName: "\u9999\u80A0"
+  description: "\u9760\u8FD1\u4F60\u7684\u91D1\u5E01\u73B0\u5728\u4F1A\u81EA\u52A8\u671D\u4F60\u98DE\u8FC7\u53BB\u4E86"
+  price: 5
+  restockPrice: 0
+  restockTime: 0
+  icon: {fileID: 21300000, guid: 76ca74914cc62254fa27ee05237b579f, type: 3}
+  itemPrefab: {fileID: 1589498335709473335, guid: 3d6fa2b773df06c46a764cedda145f7f,
+    type: 3}
+  effects:
+  - {fileID: 11400000, guid: e9dbd8189bef53947a4a890a1babdf7f, type: 2}

@@ -270,11 +270,7 @@ public class AIBrain : MonoBehaviour
                 return;
             }
 
-            if (aiHasNeeds.currentNeed == AIHasNeeds.AllNeeds.Order)
-            {
-                uiController.ChangeState(AIUIState.Ordering);
-                return;
-            }
+            uiController.ChangeState(AIUIState.Ordering);
         }// 需求状态：这里负责处理一些特殊边角情况
         else if (currentState == CustomerState.WaitingForRepair)
         {
@@ -382,12 +378,12 @@ public class AIBrain : MonoBehaviour
         if (alreadyLeaved) return;
         alreadyLeaved = true;
 
+        if (aiPatience.currentPatience > 0)
+        {
+            LevelManager.Instance.AddServedCustomer();
+        }
+
         // 通知管理器，场中减少一名顾客
         Spawner.Instance.CustomerIsLeave();
-
-        // uiController.CustomerLeave(); // 关闭 UI
-
-        // 存入对象池
-        // PoolMgr.Instance.PushObj(this.gameObject);
     }
 }

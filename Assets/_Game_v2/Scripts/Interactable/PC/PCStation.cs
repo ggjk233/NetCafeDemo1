@@ -47,7 +47,7 @@ public class PCStation : MonoBehaviour
     /// <summary>
     /// 电脑修好的逻辑
     /// </summary>
-    public void FixPC()
+    public void FixPC(int amount)
     {
         isBroken = false;
 
@@ -70,7 +70,7 @@ public class PCStation : MonoBehaviour
                      needs != null && needs.currentNeed == AIHasNeeds.AllNeeds.RepairPC)
             {
                 // 调用统一的完成接口，清理需求状态并自动切回 Playing
-                needs.FinishNeed();
+                needs.FinishNeed(amount);
             }
         }
 

@@ -11,7 +11,7 @@ public abstract class BaseUIPanel : MonoBehaviour
     private void Awake()
     {
         // 默认隐藏
-        gameObject.SetActive(false);
+        // gameObject.SetActive(false);
     }
 
 

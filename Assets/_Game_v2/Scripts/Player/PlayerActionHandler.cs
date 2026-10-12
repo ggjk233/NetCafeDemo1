@@ -18,11 +18,19 @@ public class PlayerActionHandler : MonoBehaviour
     public Transform root;
     public Vector3 offset;
 
+    [Header("长按使用物品")]
+    public float holdDuration = 1f; // 长按持续时间
+
     [Header("默认交互音效")]
     public AudioClip interactSound;       // 交互音效
 
+    [Header("交互按键")]
+    public KeyCode interactKey = KeyCode.J;
+
     // 运行时显示的物品实体（从对象池拿出）
     private GameObject currentHeldVisual;
+
+    private float holdTimer = 0f;
 
     private void Awake()
     {
@@ -38,9 +46,26 @@ public class PlayerActionHandler : MonoBehaviour
         }
 
         // 专门监听 J 键
-        if (Input.GetKeyDown(KeyCode.J))
+        if (Input.GetKeyDown(interactKey))
         {
             TryInteract();
+        }
+        if (Input.GetKey(interactKey))
+        {
+            holdTimer += Time.deltaTime;
+            if (holdTimer >= holdDuration)
+            {
+                // 长按触发逻辑
+                holdTimer = 0f; // 重置计时器
+                if (currentHeldItem != null)
+                {
+                    UseItem();
+                }
+            }
+        }
+        else
+        {
+            holdTimer = 0f; // 松开按键时重置计时器
         }
     }
 
@@ -70,6 +95,12 @@ public class PlayerActionHandler : MonoBehaviour
             return; // 交互成功，结束
         }
 
+    }
+
+    private void UseItem()
+    {
+        currentHeldItem.UseItem(gameObject);
+        ChangeHeldItem(null); // 使用后清空手中物品
     }
 
     public void ChangeCustomer(AIBrain newCustomer)

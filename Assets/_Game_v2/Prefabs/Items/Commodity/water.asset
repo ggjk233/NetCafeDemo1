@@ -22,4 +22,4 @@ MonoBehaviour:
   itemPrefab: {fileID: 5570526999072781352, guid: 612c9fb3bf0003249823329d5a0a71a9,
     type: 3}
   effects:
-  - {fileID: 0}
+  - {fileID: 11400000, guid: f3a767f1dbe74a84cb0e718c23f154dc, type: 2}

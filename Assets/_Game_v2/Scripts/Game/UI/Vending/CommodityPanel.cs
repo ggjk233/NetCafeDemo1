@@ -13,6 +13,7 @@ public class CommodityPanel : BaseUIPanel
     public Transform gridParent;        // 挂有 GridLayoutGroup 的父节点
     public GameObject itemSlotPrefab;   // 带有 ItemSlotUI 的预制体
     public int columnCount = 2;         // 货架一行有几个商品？
+    public int stockAmount = 3;
 
     [Header("游标设置")]
     public RectTransform cursorHighlight; // 你的独立高亮框 (在这个面板的 Canvas 下，不要放进 Grid 里)
@@ -40,6 +41,8 @@ public class CommodityPanel : BaseUIPanel
     public AudioClip openSound;       // 打开面板的音效
     public AudioClip closeSound;      // 关闭面板的音效
     public AudioClip selectSound;     // 选择商品的音效
+    public AudioClip successSound;
+    public AudioClip failSound;
 
     private RectTransform myRect;
     private Vector2 originalAnchoredPos;  // 记录面板原本的位置
@@ -340,8 +343,6 @@ public class CommodityPanel : BaseUIPanel
             // 立刻刷新当前格子的 UI 显示
             spawnedSlots[currentIndex].Setup(selectedState);
 
-            spawnedSlots[currentIndex].PlaySelectedAnim(); // 播放取货动画
-
             currentPlayer.ChangeHeldItem(selectedState.itemSO); // 记录当前手持物品
 
             // 取货后自动关闭界面
@@ -349,6 +350,10 @@ public class CommodityPanel : BaseUIPanel
         }
         else
         {
+            if (failSound != null)
+            {
+                AudioManager.Instance.PlaySFX(failSound);
+            }
             Debug.Log($"【短按】取货失败！{selectedState.itemSO.name} 库存不足！");
             // 这里可以加一个红色的警告动画，或者播放一个失败音效
         }
@@ -358,18 +363,32 @@ public class CommodityPanel : BaseUIPanel
     {
         ItemRuntimeState selectedState = InventoryManager.Instance.GetInventory()[currentIndex];
 
-        // 增加库存
-        selectedState.currentStock++;
-        Debug.Log($"【长按】2秒到达！补货成功！{selectedState.itemSO.name} 当前数量: {selectedState.currentStock}");
+        if (MoneyManager.Instance.SpendMoney(selectedState.itemSO.restockPrice))
+        {
+            // 增加库存
+            selectedState.currentStock += stockAmount;
+
+            spawnedSlots[currentIndex].PlaySelectedAnim(); // 播放动画
+
+            if (successSound != null)
+            {
+                AudioManager.Instance.PlaySFX(successSound);
+            }
+
+            Debug.Log($"补货成功！{selectedState.itemSO.name} 当前数量: {selectedState.currentStock}");
+        }
+        else
+        {
+            if (failSound != null)
+            {
+                AudioManager.Instance.PlaySFX(failSound);
+            }
+        }
 
         // 立刻刷新当前格子的 UI 显示
         spawnedSlots[currentIndex].Setup(selectedState);
 
         // TODO: 如果有右侧信息面板，这里也需要调用它的刷新方法
         // InfoPanel.Instance.RefreshInfo(selectedState);
-
-        // 注：如果你想做持续补货（比如两秒后，按住不放每 0.5 秒加 1 个），
-        // 可以在这里启动一个无限循环的协程，然后在 ResetHoldState() 里关掉它。
-        // 如果只是想“憋2秒给1个”，现在的逻辑已经完全满足。
     }
 }
