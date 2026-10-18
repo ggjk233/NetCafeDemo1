@@ -37,7 +37,7 @@ public class ShopItemSlotUI : MonoBehaviour
 
         if (priceText != null)
         {
-            priceText.text = item.price.ToString();
+            priceText.text = item.price.ToString() + "$";
         }
 
         transform.localScale = Vector3.one;

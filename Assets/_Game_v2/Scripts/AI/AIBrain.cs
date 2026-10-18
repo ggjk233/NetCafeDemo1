@@ -1,4 +1,5 @@
-﻿using System.Collections;
+﻿using DG.Tweening;
+using System.Collections;
 using System.Collections.Generic;
 using Unity.VisualScripting;
 using UnityEngine;
@@ -40,6 +41,8 @@ public class AIBrain : MonoBehaviour
     public PlayerActionHandler currentPlayer; // 记录自己正在跟随哪位玩家，方便被踢飞时清空
 
     public bool alreadyLeaved = false; // 保护性判断，防止重复调用离开逻辑
+
+    public Dictionary<ItemEffect, Tween> activeEffects = new Dictionary<ItemEffect, Tween>();
 
     private void Awake()
     {
@@ -207,12 +210,10 @@ public class AIBrain : MonoBehaviour
 
             // 【核心修复】：判断是“大老远走过来”还是“原地恢复状态”
             // 如果离电脑足够近（比如距离小于 1.5f），说明他已经在椅子边上了，直接强行坐下！
-            //if (currentPC != null && Vector3.Distance(transform.position, currentPC.transform.position) < 1.2f)
-            //{
-            //    // 恢复动画
-            //    Animator anim = GetComponent<Animator>();
-            //    if (anim != null) anim.SetBool("ai_play", true);
-            //}
+            if (currentPC != null && Vector3.Distance(transform.position, currentPC.transform.position) < 1.2f)
+            {
+                
+            }
         }// 游戏状态：为其分配游戏时间，如果已经有了则不再分配
         else if (currentState == CustomerState.Leaving)
         {
@@ -237,6 +238,8 @@ public class AIBrain : MonoBehaviour
 
                 Debug.Log("顾客耐心值归零，未结账离开！");
             }
+
+            aiPatience.isLeaving = true;
 
             // 保护性判断
             if (currentPC != null)

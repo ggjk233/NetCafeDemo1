@@ -21,7 +21,7 @@ public class TrashcanGetKicked : MonoBehaviour, IKickable
         animator = GetComponent<Animator>();// 主物体的组件
     }
 
-    public void GetKicked(Vector3 kickDir, float force)
+    public void GetKicked(KickData kickData, GameObject master)
     {
         if (isKicked) return;
 
@@ -33,7 +33,7 @@ public class TrashcanGetKicked : MonoBehaviour, IKickable
         rb.constraints = RigidbodyConstraints.None;// 关闭锁定
 
         if (animator != null) animator.enabled = false;// 关闭动画控制
-        rb.AddForceAtPosition(Vector3.up * force, hitPoint, ForceMode.Impulse);
+        rb.AddForceAtPosition(Vector3.up * kickData.force, hitPoint, ForceMode.Impulse);
 
         isKicked = true;
 

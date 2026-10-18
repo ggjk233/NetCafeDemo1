@@ -14,7 +14,7 @@ public class MapBuilder : MonoBehaviour
     public float dropHeight = 20f;          // 初始升空高度
     public float animDuration = 1f;         // 动画持续时间
 
-    public Action OnBuildComplete; // 动画完成的事件
+    public static Action OnBuildComplete; // 动画完成的事件
 
     // 用一个内部类来打包记录每个物体的最终目标状态
     private class BuildItem

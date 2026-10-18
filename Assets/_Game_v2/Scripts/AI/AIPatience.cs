@@ -2,13 +2,20 @@
 using UnityEngine;
 using DG.Tweening;
 
+[System.Serializable]
+public struct AIPatienceData
+{
+    
+}
+
 public class AIPatience : MonoBehaviour
 {
+    [SerializeField] private AIPatienceData baseSettings;
+    private AIPatienceData currentSettings;
+
     [Header("数值设置")]
     public float maxPatience = 100f;
     public float currentPatience = 100f;
-    [Tooltip("被踢飞时，耐心值减少的值")]
-    public float patienceDecreaseOnKick = 30f;
     [Tooltip("完成需求时，耐心值增加的值")]
     public float patienceIncreaseOnFinishNeed = 20f;
 
@@ -47,7 +54,9 @@ public class AIPatience : MonoBehaviour
     private float stateStayTimer = 0f;    // 状态停留时间
     private float uiNoChangeTimer = 0f;   // 耐心未变化时间
     private float lastFramePatience;      // 记录上一帧的耐心，用于比对是否有变化
+
     private bool isUiShowing = false;
+    [HideInInspector]public bool isLeaving = false;
 
     private Tween currentTween;
 
@@ -59,6 +68,9 @@ public class AIPatience : MonoBehaviour
 
         originalY = barContainer.anchoredPosition.y;
         // originalUiPosition = uiTransform.position;
+
+        currentSettings = baseSettings;
+        InitToSettings();
     }
 
     private void Start()
@@ -66,6 +78,11 @@ public class AIPatience : MonoBehaviour
         main = Camera.main;
         // 游戏一开始，瞬间把它移到下面藏起来
         barContainer.anchoredPosition = new Vector2(barContainer.anchoredPosition.x, hiddenYOffset);
+    }
+
+    private void InitToSettings()
+    {
+        
     }
 
     private void Update()
@@ -192,6 +209,8 @@ public class AIPatience : MonoBehaviour
     // 瞬间扣血（比如被踢）
     public void ReducePatience(float amount)
     {
+        if (isLeaving) return;
+
         currentPatience -= amount;
         currentPatience = Mathf.Clamp(currentPatience, 0, maxPatience);
         if (currentPatience <= 0) OnPatienceZero();
@@ -200,6 +219,8 @@ public class AIPatience : MonoBehaviour
     // 瞬间回血（比如被修好电脑、喂了吃的）
     public void IncreasePatience(float amount)
     {
+        if (isLeaving) return;
+
         currentPatience += amount;
         currentPatience = Mathf.Clamp(currentPatience, 0, maxPatience);
         if (currentPatience >= maxPatience) currentPatience = maxPatience;

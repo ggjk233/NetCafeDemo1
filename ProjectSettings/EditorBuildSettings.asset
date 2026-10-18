@@ -6,6 +6,18 @@ EditorBuildSettings:
   serializedVersion: 2
   m_Scenes:
   - enabled: 1
-    path: Assets/_Legacy_v1/Scenes/SampleScene.unity
-    guid: 99c9720ab356a0642a771bea13969a05
+    path: Assets/_Game_v2/Scenes/testMenu.unity
+    guid: 1082fb3e8284f0245883127318d19ec6
+  - enabled: 1
+    path: Assets/_Game_v2/Scenes/_Test01.unity
+    guid: dca0025c1dd3a724490bee446cde94fb
+  - enabled: 1
+    path: Assets/_Game_v2/Scenes/Level_002.unity
+    guid: 8487cd0cf9000b141ba29a1eeb1db6f8
+  - enabled: 1
+    path: Assets/_Game_v2/Scenes/Level_003.unity
+    guid: f4ff497e12291f146a0f20777ff8697a
+  - enabled: 1
+    path: Assets/_Game_v2/Scenes/Level_004.unity
+    guid: b730e01885086494292e460d92c94180
   m_configObjects: {}

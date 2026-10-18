@@ -137,7 +137,7 @@ public class CoinBehavior : MonoBehaviour
     private void CollectCoin()
     {
         // 通知全局金钱管理器增加金钱
-        MoneyManager.Instance.AddMoney(faceValue);
+        // MoneyManager.Instance.AddMoney(faceValue);
         LevelManager.Instance.AddMoney(faceValue);
 
         if (LevelManager.Instance != null)

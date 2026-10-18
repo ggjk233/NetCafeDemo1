@@ -28,6 +28,8 @@ public class AIInteract : MonoBehaviour, IInteractable
 
         if (customer.currentState == AIBrain.CustomerState.Stunned) return;
 
+        TutorialText.Instance?.InteractCustomer();
+
         // 这个顾客正在排队或是正在等待引导，被交互后便会进入跟随状态
         if (customer.currentState == AIBrain.CustomerState.Queuing ||
             customer.currentState == AIBrain.CustomerState.WaitingForGuide)

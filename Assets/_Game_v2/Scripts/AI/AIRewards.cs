@@ -1,4 +1,5 @@
-﻿using UnityEngine;
+﻿using System;
+using UnityEngine;
 
 public class AIRewards : MonoBehaviour
 {
@@ -20,6 +21,8 @@ public class AIRewards : MonoBehaviour
     [Header("音效设置")]
     public AudioClip rewardSound; // 奖励生成音效
     private AudioSource audioSource;
+
+    public Action rewardsSpawn;
 
     // 最终计算出的总金币数
     private int totalCoinCount;
@@ -46,6 +49,9 @@ public class AIRewards : MonoBehaviour
     public int GetTotalCoinCount()
     {
         rewardsSpawned = true; // 标记最终奖励已经生成过
+
+        TutorialText.Instance?.NpcLeave();
+        rewardsSpawn?.Invoke();
 
         if (rewardSound != null && audioSource != null)
         {

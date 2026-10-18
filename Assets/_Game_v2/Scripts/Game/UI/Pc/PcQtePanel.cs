@@ -3,8 +3,28 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
+[System.Serializable]
+public struct PcQtePanelSettings
+{
+    [Header("可以改变的值")]
+    public float arrowMoveSpeed;
+    public int minQteCount;
+    public int maxQteCount;
+    public float interactTolerance;
+
+    [Header("原始UI参数")]
+    public float originalArrowRotationZ;
+    public Vector3 originalScale;
+    public Vector3 originalQteArrowIconScale;
+}
+
 public class PcQtePanel : BaseUIPanel
 {
+    [Header("基础数据")]
+    [SerializeField]
+    private PcQtePanelSettings baseSettings;
+    private PcQtePanelSettings currentSettings;
+
     [Header("动画设置 (DOTween)")]
     public float fadeInDuration = 0.3f;   // 淡入时间
     public float fadeOutDuration = 0.3f;  // 淡出时间
@@ -19,12 +39,11 @@ public class PcQtePanel : BaseUIPanel
     public float arrowMoveRange = 200f;   // 箭头移动的左右偏移量界限 (以 0 为中心，[-200, 200])
     public float arrowMoveSpeed = 300f;   // 箭头的移动速度
     private int arrowDirection = 1;       // 1 表示向右，-1 表示向左
+    private Vector3 originalArrowScale;
 
     [Header("箭头交互动画设置")]
     public float arrowPunchAngle = 45f;     // 按下时箭头的Z轴瞬时偏移角度
     public float arrowRecoilDuration = 0.4f;// 恢复原角度的动画耗时
-    private Vector3 originalQteArrowIconScale;
-    private float originalInteractTolerance;
     private float originalArrowRotationZ;   // 记录箭头初始Z轴角度
     private bool isArrowAnimating = false;  // 标记是否正在播放动画（作为按键冷却）
 
@@ -57,21 +76,25 @@ public class PcQtePanel : BaseUIPanel
     {
         thisSpawnCount = 0;
 
-        // 记录面板在场景中的初始缩放比例
-        originalScale = transform.localScale;
+        // 自动抓取 UI 最真实的初始变换参数，覆盖掉 Inspector 里的默认值
+        baseSettings.originalScale = transform.localScale;
+        baseSettings.originalArrowRotationZ = arrowRect.localEulerAngles.z;
+        baseSettings.originalQteArrowIconScale = arrowRect.localScale;
+    }
 
-        // 初始状态隐藏面板
-        transform.localScale = Vector3.zero;
+    private void InitToSettings()
+    {
+        arrowMoveSpeed = currentSettings.arrowMoveSpeed;
+        minQteCount = currentSettings.minQteCount;
+        maxQteCount = currentSettings.maxQteCount;
+        interactTolerance = currentSettings.interactTolerance;
 
-        // 记录箭头的初始 Z 轴角度
-        originalArrowRotationZ = arrowRect.localEulerAngles.z;
+        originalArrowRotationZ = currentSettings.originalArrowRotationZ;
+        originalScale = currentSettings.originalScale;
+        originalArrowScale = currentSettings.originalQteArrowIconScale;
 
-        originalInteractTolerance = interactTolerance;
-
-        if (arrowRect != null)
-        {
-            originalQteArrowIconScale = arrowRect.localScale;
-        }
+        transform.localScale = originalScale;
+        arrowRect.localScale = originalArrowScale;
     }
 
     private void Update()
@@ -79,15 +102,6 @@ public class PcQtePanel : BaseUIPanel
         if (!isPanelActive) return;
         // 移动箭头
         MoveArrow();
-        //// 检测玩家输入
-        //if (Input.GetKeyDown(KeyCode.J) && !isArrowAnimating)
-        //{
-        //    OnConfirm();
-        //}
-        //if (Input.GetKeyDown(KeyCode.K))
-        //{
-        //    OnCancel();
-        //}
     }
 
     public override void HidePanel()
@@ -109,8 +123,6 @@ public class PcQtePanel : BaseUIPanel
 
     protected override void OnPanelClosed()
     {
-        base.OnPanelClosed();
-
         if (closeSound != null)
         {
             AudioManager.Instance.PlaySFX(closeSound);
@@ -123,7 +135,6 @@ public class PcQtePanel : BaseUIPanel
             currentPlayer = null;
 
             ClearQTEs(); // 清理残留的 QTE
-            RestoreQteModifier();
 
             gameObject.SetActive(false);
             UIManager.Instance.isUIActive = false;
@@ -132,21 +143,28 @@ public class PcQtePanel : BaseUIPanel
 
     protected override void OnPanelOpened()
     {
-        InitQTE();
+        // 先获取初始数据，再执行状态添加逻辑，最终让运行时参数变为最终数据
+        currentSettings = baseSettings;
+        IPcQteModifier[] modifiers = currentPlayer.GetComponents<IPcQteModifier>();
+        foreach (IPcQteModifier modifier in modifiers)
+        {
+            modifier.ModifyPcQte(ref currentSettings);
+        }
 
-        ApplyQteModifier();
+        InitToSettings();
+
+        InitQTE();
 
         if (openSound != null)
         {
             AudioManager.Instance.PlaySFX(openSound);
         }
 
-        base.OnPanelOpened();
         // DOTween 缩放动画：从 0 到 原比例
         transform.localScale = Vector3.zero;
         transform.DOScale(originalScale, fadeInDuration).SetEase(Ease.OutBack).OnComplete(() =>
         {
-            
+
             isPanelActive = true;
         });
     }
@@ -253,7 +271,7 @@ public class PcQtePanel : BaseUIPanel
 
                 // 从列表中移除并销毁（或隐藏）
                 unhitQtes.RemoveAt(i);
-                
+
                 qte.GetComponent<PcQteController>()?.OnHitQTE(); // 调用圆圈的命中逻辑
 
                 if (qteHitSound != null)
@@ -314,38 +332,6 @@ public class PcQtePanel : BaseUIPanel
                 // 动画播放结束，解除按键锁定
                 isArrowAnimating = false;
             });
-    }
-
-    private void ApplyQteModifier()
-    {
-        RestoreQteModifier();
-
-        PcQteModifier modifier = currentPlayer != null
-            ? currentPlayer.GetComponent<PcQteModifier>()
-            : null;
-
-        if (modifier == null)
-        {
-            return;
-        }
-
-        interactTolerance = originalInteractTolerance + modifier.interactToleranceBonus;
-
-        if (arrowRect != null)
-        {
-            arrowRect.localScale =
-                originalQteArrowIconScale * modifier.arrowScaleMultiplier;
-        }
-    }
-
-    private void RestoreQteModifier()
-    {
-        interactTolerance = originalInteractTolerance;
-
-        if (arrowRect != null)
-        {
-            arrowRect.localScale = originalQteArrowIconScale;
-        }
     }
 
 }

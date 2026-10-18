@@ -20,5 +20,15 @@ public class ExitPoint : MonoBehaviour
             // 存入对象池
             PoolMgr.Instance.PushObj(other.gameObject);
         }
+
+        ThiefBrain thiefBrain = other.GetComponentInParent<ThiefBrain>();
+
+        if (thiefBrain != null)
+        {
+            thiefBrain.GetComponent<ThiefUIController>().ThiefLeave(); // 关闭 UI
+
+            // 存入对象池
+            PoolMgr.Instance.PushObj(other.gameObject);
+        }
     }
 }

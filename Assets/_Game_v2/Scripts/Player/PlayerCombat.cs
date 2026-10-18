@@ -88,7 +88,7 @@ public class PlayerCombat : MonoBehaviour
             Vector3 finalKickDir = flatDir + (Vector3.up * upwardBias);
 
             // 7. 发射，将算好的方向和力度传给对象
-            receiver.GetKicked(finalKickDir, finalForce);
+            receiver.GetKicked(new KickData(finalKickDir, finalForce), gameObject);
 
             // 未来可以在这里加上特效和音效的代码
             if (kickEffect != null)

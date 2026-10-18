@@ -96,6 +96,8 @@ public class AIUIController : MonoBehaviour
             isHasNeedState = false;
         }
 
+
+
         UpdateDisplay(); // 刷新显示
     }
 

@@ -16,7 +16,7 @@ MonoBehaviour:
   itemName: "\u6A59\u5B50\u5473\u6C7D\u6C34"
   description: "\u7565\u5FAE\u589E\u52A0\u4F53\u529B\u6062\u590D\u901F\u5EA6~"
   price: 3
-  restockPrice: 6
+  restockPrice: 5
   restockTime: 10
   icon: {fileID: 21300000, guid: 8e76d8f5003587a40966d405bd516ee5, type: 3}
   itemPrefab: {fileID: 7308278961576934138, guid: 382fc0e995160e044b597d69b1eeea56,

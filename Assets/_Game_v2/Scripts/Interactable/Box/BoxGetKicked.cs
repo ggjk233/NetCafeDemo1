@@ -11,15 +11,15 @@ public class BoxGetKicked : MonoBehaviour, IKickable
     {
         rb = GetComponent<Rigidbody>();
     }
-    public void GetKicked(Vector3 kickDir, float force)
+    public void GetKicked(KickData kickData, GameObject master)
     {
-        Vector3 applyDir = kickDir.normalized;
+        Vector3 applyDir = kickData.kickDir.normalized;
 
         // 1. 在箱子中心附近随机生成一个偏移击打点
         Vector3 randomOffset = Random.insideUnitSphere * offsetRange;
         Vector3 hitPoint = transform.position + randomOffset;
 
         // 2. 在这个偏心点施加力（物理引擎会自动算出旋转）
-        rb.AddForceAtPosition(applyDir * force, hitPoint, ForceMode.Impulse);
+        rb.AddForceAtPosition(applyDir * kickData.force, hitPoint, ForceMode.Impulse);
     }
 }

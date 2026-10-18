@@ -22,14 +22,11 @@ public class PCSeatTrigger : MonoBehaviour
                customer.currentState == AIBrain.CustomerState.HasNeed)
             {
                 SnapCustomerToSeat(customer);
-
-                // 3. 电脑锁住机子，登记身份
-                station.OccupySeat(customer);
             }   
         }
     }
 
-    private void SnapCustomerToSeat(AIBrain customer)
+    public void SnapCustomerToSeat(AIBrain customer)
     {
         // 1. 瞬间剥夺物理和寻路控制权，防止和椅子的碰撞体重叠导致乱抖
         if (customer.mover != null && customer.mover.agent != null)
@@ -59,6 +56,9 @@ public class PCSeatTrigger : MonoBehaviour
         {
             station.visualEffect.SetActive(true);
         }
+
+        // 5. 电脑锁住机子，登记身份
+        station.OccupySeat(customer);
 
         Debug.Log("顾客完美入座！");
     }

@@ -252,6 +252,16 @@ public class ShopPanel : BaseUIPanel
             return;
         }
 
+        if (currentPlayer.currentHeldItem != null)
+        {
+            if (failSound != null)
+            {
+                AudioManager.Instance.PlaySFX(failSound);
+            }
+            Debug.LogWarning("商店购买失败，手中已有物品");
+            return;
+        }
+
         // 零价商品免费；正价商品只有成功扣款后才会替换手持物品
         if (selectedItem.price > 0 &&
             (MoneyManager.Instance == null ||
@@ -397,12 +407,12 @@ public class ShopPanel : BaseUIPanel
 
         if (itemPriceText != null)
         {
-            itemPriceText.text = selectedItem.price.ToString() + "$";
+            itemPriceText.text = selectedItem.price.ToString();
         }
 
         if (itemDescriptionText != null)
         {
-            itemDescriptionText.text = selectedItem.description;
+            itemDescriptionText.text = "●" + selectedItem.description;
         }
     }
 

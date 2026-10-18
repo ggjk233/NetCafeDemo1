@@ -15,7 +15,7 @@ MonoBehaviour:
   id: 2
   itemName: "\u9999\u80A0"
   description: "\u9760\u8FD1\u4F60\u7684\u91D1\u5E01\u73B0\u5728\u4F1A\u81EA\u52A8\u671D\u4F60\u98DE\u8FC7\u53BB\u4E86"
-  price: 5
+  price: 10
   restockPrice: 0
   restockTime: 0
   icon: {fileID: 21300000, guid: 76ca74914cc62254fa27ee05237b579f, type: 3}

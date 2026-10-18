@@ -13,6 +13,8 @@ public class MoneyManager : MonoBehaviour
     [SerializeField] private int currentMoney = 0;
     public int CurrentMoney => currentMoney;
 
+    public int moneyAtLevelStart = 0;
+
     private void Awake()
     {
         // 保证全局唯一且切换场景不销毁
@@ -46,22 +48,30 @@ public class MoneyManager : MonoBehaviour
     {
         if (amount <= 0) return false;
 
-        // 总金额不足时，交易失败且不修改任何余额
-        if (currentMoney < amount)
+        LevelManager levelManager = LevelManager.Instance;
+        int levelMoney = levelManager != null && levelManager.currentMoney > 0
+            ? levelManager.currentMoney
+            : 0;
+
+        // 使用 long 避免两种余额相加时发生 int 溢出。
+        long totalAvailable = (long)currentMoney + levelMoney;
+        if (totalAvailable < amount)
         {
             Debug.LogWarning("金钱不足，扣费失败！");
             return false;
         }
 
-        LevelManager levelManager = LevelManager.Instance;
+        int amountFromTotal = Mathf.Min(currentMoney, amount);
+        int amountFromLevel = amount - amountFromTotal;
 
-        if (levelManager != null && levelManager.currentMoney > 0)
+        if (amountFromTotal > 0)
         {
-            // 本局金额优先抵扣，最多扣到 0
-            int amountFromLevel = levelManager.currentMoney < amount
-                ? levelManager.currentMoney
-                : amount;
+            currentMoney -= amountFromTotal;
+            OnMoneyChanged?.Invoke(currentMoney);
+        }
 
+        if (amountFromLevel > 0 && levelManager != null)
+        {
             levelManager.currentMoney -= amountFromLevel;
 
             int targetMoney = levelManager.currentLevelData != null
@@ -71,18 +81,13 @@ public class MoneyManager : MonoBehaviour
             LevelManager.OnMoneyChanged?.Invoke(levelManager.currentMoney, targetMoney);
         }
 
-        // 总金额始终扣除消费全额
-        currentMoney -= amount;
-        OnMoneyChanged?.Invoke(currentMoney);
-        // SaveData();
-
         return true;
     }
 
     public void SetMoney(int amount)
     {
         currentMoney = amount;
-        OnMoneyChanged?.Invoke(currentMoney);
+        //OnMoneyChanged?.Invoke(currentMoney);
     }
 
     /// <summary>

@@ -1,6 +1,17 @@
 ﻿using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
+using static AIHasNeeds;
+
+[System.Serializable]
+public struct AIHasNeedsSettings
+{
+    public List<AIHasNeeds.AllNeeds> ValidNeeds;
+    public float minPlayTime;
+    public float maxPlayTime;
+    public int maxNeedsCount;
+    public float needProbability;
+}
 
 public class AIHasNeeds : MonoBehaviour
 {
@@ -12,7 +23,10 @@ public class AIHasNeeds : MonoBehaviour
         Order,// 点餐
     }
 
-    private static readonly AllNeeds[] ValidNeeds = { AllNeeds.RepairPC , AllNeeds.Order};
+    [SerializeField] private AIHasNeedsSettings baseSettings;
+    private AIHasNeedsSettings currentSettings;
+
+    public List<AllNeeds> ValidNeeds = new List<AllNeeds>();
 
     [Header("上机需求设置")]
     public float minPlayTime = 15f;
@@ -50,11 +64,32 @@ public class AIHasNeeds : MonoBehaviour
         brain = GetComponent<AIBrain>();
         rewards = GetComponent<AIRewards>();
         uiController = GetComponent<AIUIController>();
+
+        currentSettings = baseSettings;
+        InitToSettings();
     }
+
+    private void InitToSettings()
+    {
+        ValidNeeds = currentSettings.ValidNeeds;
+        minPlayTime = currentSettings.minPlayTime;
+        maxPlayTime = currentSettings.maxPlayTime;
+        maxNeedsCount = currentSettings.maxNeedsCount;
+        needProbability = currentSettings.needProbability;
+}
 
     public void OnPlaySessionEnded()
     {
         playStart = false;
+
+        currentSettings = baseSettings;
+        IHasNeedModifier[] modifiers = GetComponents<IHasNeedModifier>();
+        foreach (IHasNeedModifier modifier in modifiers)
+        {
+            modifier.ModifyNeeds(ref currentSettings);
+        }
+        InitToSettings();
+
         // 1. 如果已经达到最大需求次数，强制离开
         if (currentNeedsCount >= maxNeedsCount)
         {
@@ -68,7 +103,7 @@ public class AIHasNeeds : MonoBehaviour
         if (randomRoll <= needProbability)
         {
             // --- 中标了！触发需求 ---
-            int randomIndex = Random.Range(0, ValidNeeds.Length);
+            int randomIndex = Random.Range(0, ValidNeeds.Count);
             currentNeed = ValidNeeds[randomIndex];
 
             // 初始化对应需求的特定表现
@@ -126,6 +161,8 @@ public class AIHasNeeds : MonoBehaviour
 
     public void FinishNeed(int amount)
     {
+        if (TutorialText.Instance != null && TutorialText.Instance.npc2spawned) TutorialText.Instance?.NpcNeedFinish();
+
         if (currentNeed == AllNeeds.None) return;
 
         if (currentNeed == AllNeeds.RepairPC)

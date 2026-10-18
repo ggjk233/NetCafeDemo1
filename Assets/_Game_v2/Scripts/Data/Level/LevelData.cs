@@ -20,6 +20,9 @@ public struct WaveData
 
     [Tooltip("这一波的最后一个顾客生成后，等待多久开始下一波 (秒)")]
     public float timeToNextWave;
+
+    [Tooltip("这一波可以出现的特殊顾客的数量")]
+    public int specialCustomerCount;
 }
 
 [CreateAssetMenu(fileName = "NewLevel", menuName = "NetCafe/Level Data")]
@@ -49,15 +52,16 @@ public class LevelData : ScriptableObject
     [Tooltip("完美通关后，发给玩家的资金奖励")]
     public int rewardMoney = 10;
 
-    [Header("突发事件 (预留)")]
-    [Tooltip("触发小偷或其他随机事件的频率 (0-1)")]
-    public float eventFrequency = 0.1f;
+    [Header("特殊顾客")]
+    public List<GameObject> specialCustomerPrefabs;
 
     [Header("本关可出售商品")]
     public List<ItemData> availableItems = new List<ItemData>();
 
     [Header("本关商店商品")]
     public List<ItemData> shopItems = new List<ItemData>();
+
+    public string note;
 
     // 提供一个便捷方法，自动算出这关总共多少人
     public int GetTotalCustomers()

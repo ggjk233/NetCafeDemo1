@@ -24,6 +24,11 @@ public class PlayerActionHandler : MonoBehaviour
     [Header("默认交互音效")]
     public AudioClip interactSound;       // 交互音效
 
+    [Header("使用道具反馈")]
+    public AudioClip useItemSound;
+    public GameObject useItemVFX;
+    public Transform targetPositon;
+
     [Header("交互按键")]
     public KeyCode interactKey = KeyCode.J;
 
@@ -100,6 +105,17 @@ public class PlayerActionHandler : MonoBehaviour
     private void UseItem()
     {
         currentHeldItem.UseItem(gameObject);
+        if (useItemSound != null)
+        {
+            AudioManager.Instance.PlaySFX(useItemSound);
+        }
+        if (useItemVFX != null && targetPositon != null)
+        {
+            GameObject vfx = PoolMgr.Instance.GetObj(useItemVFX);
+            vfx.transform.position = targetPositon.transform.position;
+            vfx.transform.SetParent(targetPositon.transform);
+        }
+
         ChangeHeldItem(null); // 使用后清空手中物品
     }
 

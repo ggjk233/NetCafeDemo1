@@ -1,6 +1,14 @@
-﻿using System.Collections;
+﻿using System;
+using System.Collections;
 using UnityEngine;
 using UnityEngine.AI; // 引入AI命名空间，控制NavMeshAgent
+
+[System.Serializable]
+public struct AIGetKickedData
+{
+    public float recoveryTime;
+    public float patienceDecreaseOnKick;
+}
 
 [RequireComponent(typeof(Rigidbody))]
 public class AIGetKicked : MonoBehaviour, IKickable
@@ -12,6 +20,11 @@ public class AIGetKicked : MonoBehaviour, IKickable
     private RagdollController ragdoll;
     private AIBrain brain;
     private AIPatience patience;
+
+    public Action<GameObject> getKickedEvent;
+
+    [SerializeField] private AIGetKickedData baseSettings;
+    private AIGetKickedData currentSettings;
 
     [Header("物理碰撞受击设置")]
     [Tooltip("相对速度阈值：大于才算被撞")]
@@ -27,6 +40,10 @@ public class AIGetKicked : MonoBehaviour, IKickable
     [Header("受击音效")]
     public AudioClip kickSound; // 被击飞的音效
 
+    [Header("玩法管理")]
+    [Tooltip("被踢飞时，耐心值减少的值")]
+    public float patienceDecreaseOnKick = 30f;
+
     private Coroutine recoveryCoroutine;
 
     private bool isKicked = false; // 标记是否已经被击飞
@@ -41,9 +58,17 @@ public class AIGetKicked : MonoBehaviour, IKickable
         patience = GetComponent<AIPatience>();
 
         ragdoll = GetComponentInChildren<RagdollController>();
+        
+        InitToSettings();
 
         // 确保一开始是正常的站立走路状态
         ResetPhysicsState();
+    }
+
+    private void InitToSettings()
+    {
+        recoveryTime = currentSettings.recoveryTime;
+        patienceDecreaseOnKick = currentSettings.patienceDecreaseOnKick;
     }
 
     // 新增方法：主控调用这个方法来获取计算方向的坐标
@@ -63,17 +88,29 @@ public class AIGetKicked : MonoBehaviour, IKickable
     /// </summary>
     /// <param name="kickDir">受力方向 (由发起者决定是否带有向上的角度)</param>
     /// <param name="force">受力大小</param>
-    public void GetKicked(Vector3 kickDir, float force)
+    public void GetKicked(KickData kickData, GameObject master)
     {
         isKicked = true;
         previousRotate = transform.rotation; // 记录当前旋转角度，方便后续复原
+
+        currentSettings = baseSettings;
+        IKickModifier[] modifiers = master.gameObject.GetComponents<IKickModifier>();
+        foreach (IKickModifier modifier in modifiers)
+        {
+            modifier.ModifyKick(ref currentSettings);
+        }
+        InitToSettings();
 
         // 1. 关闭寻路代理和动画状态机，剥夺它对坐标的控制权
         if (agent != null) agent.enabled = false;
         if (animator != null) animator.enabled = false;
 
-        if (patience != null) patience.ReducePatience(GetComponent<AIPatience>().patienceDecreaseOnKick); // 扣耐心值
-        if (brain != null) brain.ChangeState(AIBrain.CustomerState.Stunned); // 切换状态机为 Stunned
+        if (patience != null)
+        {
+            patience?.ReducePatience(patienceDecreaseOnKick); // 扣耐心值
+        }
+
+        if (brain != null) brain?.ChangeState(AIBrain.CustomerState.Stunned); // 切换状态机为 Stunned
 
         if (brain != null && 
             brain.currentPlayer != null &&
@@ -96,16 +133,19 @@ public class AIGetKicked : MonoBehaviour, IKickable
             ragdoll.ToggleRagdoll(true);
 
             // 把推力直接交给布娃娃内部的核心骨骼！
-            Vector3 applyDir = kickDir.normalized;
-            ragdoll.ApplyImpact(applyDir * force);
+            Vector3 applyDir = kickData.kickDir.normalized;
+            ragdoll.ApplyImpact(applyDir * kickData.force);
         }
 
-        // 3. 核心修改：停止上一次的起身倒计时，重新开始计算躺平时间
+        // 3. 停止上一次的起身倒计时，重新开始计算躺平时间
+
         if (recoveryCoroutine != null)
         {
             StopCoroutine(recoveryCoroutine);
         }
         recoveryCoroutine = StartCoroutine(SmartRecovery());
+
+        getKickedEvent?.Invoke(master);
     }
 
     private void OnCollisionEnter(Collision collision)// 判断相撞是否会触发被击飞
@@ -136,7 +176,7 @@ public class AIGetKicked : MonoBehaviour, IKickable
             finalDir += new Vector3(0, 0.2f, 0);
 
             // 6. 执行受击起飞！
-            GetKicked(finalDir.normalized, finalForce);
+            GetKicked(new KickData(finalDir.normalized, finalForce), collision.gameObject);
 
             Debug.Log($"发生车祸！部位质量:{hitMass}, 相对速度:{impactVelocity.magnitude}, 最终获得推力:{finalForce}");
         }

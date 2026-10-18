@@ -336,7 +336,7 @@ public class CommodityPanel : BaseUIPanel
     {
         ItemRuntimeState selectedState = InventoryManager.Instance.GetInventory()[currentIndex];
 
-        if (selectedState.currentStock > 0)
+        if (selectedState.currentStock > 0 && currentPlayer.currentHeldItem == null)
         {
             selectedState.currentStock--; // 取出1个
 
@@ -354,7 +354,7 @@ public class CommodityPanel : BaseUIPanel
             {
                 AudioManager.Instance.PlaySFX(failSound);
             }
-            Debug.Log($"【短按】取货失败！{selectedState.itemSO.name} 库存不足！");
+            Debug.Log($"【短按】取货失败！{selectedState.itemSO.name} 库存不足或手里已经有了");
             // 这里可以加一个红色的警告动画，或者播放一个失败音效
         }
     }

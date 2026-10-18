@@ -17,13 +17,18 @@ public class UIManager : MonoBehaviour
     public BaseUIPanel shopPanel;
     public BaseUIPanel VendingPanel;
     public BaseUIPanel qtePanel;
+    public SuccessPanel successPanel;
 
     // 记录当前正在打开的是哪个面板，把键盘输入权交给它
     private BaseUIPanel currentActivePanel;
 
     private void Awake()
     {
-        if (Instance == null) Instance = this;
+        if (Instance == null)
+        {
+            Instance = this;
+            DontDestroyOnLoad(gameObject);
+        }
         else Destroy(gameObject);
     }
 

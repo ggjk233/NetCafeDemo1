@@ -16,6 +16,7 @@ public class StaminaEffect : ItemEffect
     public float staminaRegenDelayAmount = 0f;
     [Tooltip("效果持续时间")]
     public float effectDuration = 0f;
+    public Sprite effectIcon;
 
     public override void Execute(GameObject user)
     {
@@ -56,6 +57,8 @@ public class StaminaEffect : ItemEffect
 
                     Debug.Log($"[{this.name}] 新效果生效！");
                 }
+
+                EffectsContainer.Instance.AddEffect(effectIcon, effectDuration);
             }
         }
     }

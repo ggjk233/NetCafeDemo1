@@ -1,4 +1,5 @@
-﻿using UnityEngine;
+﻿using System;
+using UnityEngine;
 using UnityEngine.Rendering;
 
 public class DayNightCycle : MonoBehaviour
@@ -10,7 +11,7 @@ public class DayNightCycle : MonoBehaviour
     public Light moonLight;
 
     [Header("循环设定")]
-    public bool start = true;
+    public bool start;
     [Tooltip("完整昼夜一天持续的秒数")]
     public float dayDurationInSeconds = 60f;
     [Range(0f, 1f)]
@@ -48,16 +49,37 @@ public class DayNightCycle : MonoBehaviour
     [Tooltip("夜晚的反射强度（设为0即为字面意义的纯黑，大于0则为浅黑微光）")]
     public float nightReflectionIntensity = 0.4f;
 
+    public static Action OnDay;
+    public static Action OnNight;
+
     void Start()
     {
         // 确保环境光模式为 Gradient（在 API 中对应 Trilight）
         RenderSettings.ambientMode = AmbientMode.Trilight;
     }
 
+    private void Awake()
+    {
+        start = false;
+
+        LevelManager.OnLevelFailed += TimeStop;
+        LevelManager.OnOperatingStarted += TimeStart;
+    }
+
+    public void TimeStart()
+    {
+        start = true;
+    }
+    public void TimeStop()
+    {
+        start = false;
+    }
+
     void Update()
     {
         if (!start) return;
 
+        float previousTimeOfDay = timeOfDay;
         // 1. 时间流逝计算
         timeOfDay += Time.deltaTime / dayDurationInSeconds;
         if (timeOfDay >= 1f) timeOfDay -= 1f;
@@ -135,6 +157,16 @@ public class DayNightCycle : MonoBehaviour
             ambientWeight = Mathf.InverseLerp(0.75f - fadeWindow, 0.75f + fadeWindow, timeOfDay);
         }
 
+        if (previousTimeOfDay < 0.25f && timeOfDay >= 0.25f)
+        {
+            OnNight?.Invoke();
+        }
+
+        if (previousTimeOfDay < 0.75f && timeOfDay >= 0.75f)
+        {
+            OnDay?.Invoke();
+        }
+
         // 同样应用S型曲线平滑处理
         ambientWeight = Mathf.SmoothStep(0f, 1f, ambientWeight);
 
@@ -165,5 +197,11 @@ public class DayNightCycle : MonoBehaviour
             // 让影子的浓度跟着时间系数一起淡入淡出，而不是固定为 1
             lightSource.shadowStrength = weight * maxShadowStrength;
         }
+    }
+
+    private void OnDestroy()
+    {
+        LevelManager.OnLevelFailed -= TimeStop;
+        LevelManager.OnOperatingStarted -= TimeStart;
     }
 }

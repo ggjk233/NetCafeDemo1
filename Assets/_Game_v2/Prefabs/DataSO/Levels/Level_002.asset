@@ -1,0 +1,48 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 089d081ee32003947879ee8d7281c0e6, type: 3}
+  m_Name: Level_002
+  m_EditorClassIdentifier: 
+  waves:
+  - prepTime: 3
+    customerCount: 4
+    spawnInterval: 10
+    spawnVariance: 2
+    timeToNextWave: 16
+    specialCustomerCount: 0
+  - prepTime: 0
+    customerCount: 8
+    spawnInterval: 13
+    spawnVariance: 2
+    timeToNextWave: 16
+    specialCustomerCount: 0
+  - prepTime: 0
+    customerCount: 2
+    spawnInterval: 10
+    spawnVariance: 2
+    timeToNextWave: 0
+    specialCustomerCount: 0
+  maxConcurrentCustomers: 10
+  targetMoney: 60
+  targetCustomers: 8
+  maxLives: 3
+  timeLimit: 360
+  rewardMoney: 0
+  specialCustomerPrefabs: []
+  availableItems:
+  - {fileID: 11400000, guid: 92bb3631996c2364aa57848d75ed162c, type: 2}
+  - {fileID: 11400000, guid: e97d0557ad131394180c1976bc942649, type: 2}
+  shopItems:
+  - {fileID: 11400000, guid: 9d4d88197e29a534caee4c7499226135, type: 2}
+  - {fileID: 11400000, guid: d6716fafcda963340951e6ff85295581, type: 2}
+  - {fileID: 11400000, guid: 8e6c94831cd39c64ba732983b7c4535a, type: 2}
+  note: "\u672C\u5468\u7B14\u8BB0\uFF1A\u6765\u4E0D\u53CA\u6361\u8D77\u5730\u4E0A\u6389\u843D\u7684\u94B1\u5E01\u4E5F\u5B8C\u5168\u6CA1\u5173\u7CFB\uFF0C\u4E00\u5929\u7684\u7ECF\u8425\u7ED3\u675F\u540E\u4F1A\u81EA\u52A8\u7B97\u5165\u603B\u6536\u76CA\u7684~"

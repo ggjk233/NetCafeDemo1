@@ -16,11 +16,12 @@ public class CameraFollower : MonoBehaviour
 
     private void Start()
     {
-        target = GameObject.FindAnyObjectByType<PlayerController_v2>().transform;//找到玩家对象并将其作为相机跟随的目标
+        target = LevelManager.Instance.playerSpawnPoint;
     }
 
     private void LateUpdate()
     {
+        if (target == null) return;
         Vector3 targetPos = target.position
             + Vector3.up * hightOffset
             - Vector3.forward * distanceOffset

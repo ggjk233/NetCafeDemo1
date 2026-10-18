@@ -39,7 +39,7 @@ public class Spawner : MonoBehaviour
     public Material[] skinMaterials;
 
     // [Tooltip("当前场上顾客的数量")]
-    private int concurrentCustomers = 0;
+    public int concurrentCustomers = 0;
 
     public static Action OnSpawnCompleted; 
 
@@ -105,34 +105,51 @@ public class Spawner : MonoBehaviour
             WaveData currentWave = levelData.waves[w];
             Debug.Log($"【生成器】--- 第 {w + 1} 波开始 --- (准备缓冲: {currentWave.prepTime}秒)");
 
-            // 1. 波次前缓冲时间
             if (currentWave.prepTime > 0)
             {
                 yield return new WaitForSeconds(currentWave.prepTime);
             }
 
-            // 2. 开始生成这一波的顾客
+            // 过滤未设置的特殊顾客预制体。
+            List<GameObject> availableSpecialPrefabs = levelData.specialCustomerPrefabs != null
+                ? levelData.specialCustomerPrefabs.FindAll(prefab => prefab != null)
+                : new List<GameObject>();
+
+            // 特殊顾客数量不能超过本波总人数；没有有效预制体时，本波全部生成普通顾客。
+            int specialRemaining = availableSpecialPrefabs.Count > 0
+                ? Mathf.Clamp(currentWave.specialCustomerCount, 0, currentWave.customerCount)
+                : 0;
+            int normalRemaining = currentWave.customerCount - specialRemaining;
+
             for (int i = 0; i < currentWave.customerCount; i++)
             {
-                // ==========================================
-                // 【预留功能：上限控制】
-                // 如果你想防止满屏都是人，可以取消下面这行注释：
                 yield return new WaitUntil(() => concurrentCustomers < levelData.maxConcurrentCustomers);
-                // ==========================================
 
-                // 执行生成逻辑
-                SpawnSingleCustomer();
+                // 根据剩余人数随机抽取类型，保证本波特殊顾客数量准确且出现次序随机。
+                int remainingCount = specialRemaining + normalRemaining;
+                bool spawnSpecial = specialRemaining > 0
+                    && (normalRemaining == 0
+                        || UnityEngine.Random.Range(0, remainingCount) < specialRemaining);
 
-                // 核心逻辑：如果这不是本波的最后一个顾客，才需要等待生成间隔
+                if (spawnSpecial)
+                {
+                    SpawnSingleSpecialCustomer(availableSpecialPrefabs);
+                    specialRemaining--;
+                }
+                else
+                {
+                    SpawnSingleCustomer();
+                    normalRemaining--;
+                }
+
                 if (i < currentWave.customerCount - 1)
                 {
-                    // 计算波动后的实际间隔
-                    float waitTime = currentWave.spawnInterval + UnityEngine.Random.Range(-currentWave.spawnVariance, currentWave.spawnVariance);
+                    float waitTime = currentWave.spawnInterval
+                        + UnityEngine.Random.Range(-currentWave.spawnVariance, currentWave.spawnVariance);
 
-                    // 防御性编程：万一你在面板填错了，导致算出来是负数，强行归零
                     waitTime = Mathf.Max(0f, waitTime);
 
-                    if (waitTime > 0)
+                    if (waitTime > 0f)
                     {
                         yield return new WaitForSeconds(waitTime);
                     }
@@ -201,6 +218,71 @@ public class Spawner : MonoBehaviour
         if (brain != null)
         {
             brain.Initialized(exitPoint[UnityEngine.Random.Range(0, exitPoint.Count)], targetPosition);
+        }
+    }
+
+    private void SpawnSingleSpecialCustomer(List<GameObject> specialPrefabs)
+    {
+        if (specialPrefabs == null || specialPrefabs.Count == 0 || spawnPoint == null)
+        {
+            return;
+        }
+
+        GameObject specialPrefab = specialPrefabs[UnityEngine.Random.Range(0, specialPrefabs.Count)];
+        GameObject customer = PoolMgr.Instance.GetObj(specialPrefab);
+
+        if (customer == null)
+        {
+            return;
+        }
+
+        concurrentCustomers++;
+        customer.transform.position = spawnPoint.position;
+
+        // 给顾客随机换一个身体模型和皮肤材质
+        SkinnedMeshRenderer smr = customer.GetComponentInChildren<SkinnedMeshRenderer>();
+
+        if (smr != null)
+        {
+            // 随机抽取体型和皮肤
+            Mesh randomMesh = bodyMeshes[UnityEngine.Random.Range(0, bodyMeshes.Length)];
+            Material randomMaterial = skinMaterials[UnityEngine.Random.Range(0, skinMaterials.Length)];
+
+            // 赋值给空预制体
+            smr.sharedMesh = randomMesh;
+            smr.sharedMaterial = randomMaterial;
+
+            // 给生成的人物改个名字，方便在Hierarchy里查看
+            customer.name = $"Char_{randomMesh.name}_{randomMaterial.name}";
+        }
+        else
+        {
+            Debug.LogError("预制体上没有找到SkinnedMeshRenderer组件，请检查预制体结构！");
+        }
+
+        Transform selectedExitPoint = null;
+        if (exitPoint != null && exitPoint.Count > 0)
+        {
+            selectedExitPoint = exitPoint[UnityEngine.Random.Range(0, exitPoint.Count)];
+        }
+
+        // 特殊预制体若使用普通顾客逻辑，也照常初始化。
+        AIBrain brain = customer.GetComponent<AIBrain>();
+        if (brain != null && selectedExitPoint != null)
+        {
+            brain.Initialized(selectedExitPoint, targetPosition);
+        }
+
+        // 最后应用特殊顾客的特殊逻辑
+        BaseModifier modifier = customer.gameObject.GetComponent<BaseModifier>();
+        if(modifier != null) modifier.Init();
+        else
+        {
+            Outline outline = customer.AddComponent<Outline>();
+            outline.OutlineMode = Outline.Mode.OutlineVisible;
+            outline.OutlineColor = Color.white;
+            outline.OutlineWidth = 5f;
+            outline.enabled = false; // 默认不显示轮廓，等需要时再打开
         }
     }
 

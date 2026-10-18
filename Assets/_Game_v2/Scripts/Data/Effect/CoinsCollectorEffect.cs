@@ -8,8 +8,11 @@ using UnityEngine;
 public class CoinsCollectorEffect : ItemEffect
 {
     public float effectDuration = 30f;
+
     public float pullRadius = 3f; // 吸引范围
     public float pullForce = 50f; // 吸引力大小
+
+    public Sprite effectIcon;
 
     public override void Execute(GameObject user)
     {
@@ -35,6 +38,8 @@ public class CoinsCollectorEffect : ItemEffect
 
         Tween newTween = StartEffectTimer(player, modifier);
         player.activeEffects[this] = newTween;
+
+        EffectsContainer.Instance.AddEffect(effectIcon, effectDuration);
 
         Debug.Log(isRefreshing
             ? $"[{name}] 效果已存在，刷新持续时间！"

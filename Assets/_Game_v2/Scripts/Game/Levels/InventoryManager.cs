@@ -26,7 +26,7 @@ public class InventoryManager : MonoBehaviour
     //[Tooltip("本关的商品列表（拖入关卡数据）")]
     //public LevelData levelData; // 关卡数据源，里面有一个商品列表
     //[HideInInspector]
-    public List<ItemData> initialLevelItems = new List<ItemData>();
+    private List<ItemData> initialLevelItems = new List<ItemData>();
 
     // 运行时真正使用的数据，隐藏起来避免在面板里误操作
     [HideInInspector]

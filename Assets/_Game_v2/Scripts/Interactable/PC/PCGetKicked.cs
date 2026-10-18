@@ -17,7 +17,7 @@ public class PCGetKicked : MonoBehaviour, IKickable
     }
 
     // 接收玩家 K 键的物理踢击
-    public void GetKicked(Vector3 kickDir, float force)
+    public void GetKicked(KickData kickData, GameObject master)
     {
         if (pc == null) return;
 

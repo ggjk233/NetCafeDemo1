@@ -4,7 +4,7 @@ using UnityEngine;
 
 public class PlayerGetKicked : MonoBehaviour, IKickable
 {
-    void IKickable.GetKicked(Vector3 kickDir, float force)
+    public void GetKicked(KickData kickData, GameObject master)
     {
         throw new System.NotImplementedException();
     }

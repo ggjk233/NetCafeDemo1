@@ -67,6 +67,7 @@ public class PlayerController_v2 : MonoBehaviour
 
     private void Awake()
     {
+
         audioSource = GetComponent<AudioSource>();
 
         // 体力值由公共参数脚本初始化。移动脚本之后只负责增减该值。

@@ -46,6 +46,8 @@ public class PCInteract : MonoBehaviour, IInteractable
         if (pcStation.currentCustomer != null || pcStation.isOccupied) return; //电脑被占用的情况
         if (player.currentFollower == null) return; //当前没有跟随者的情况
 
+        TutorialText.Instance?.InteractPc();
+
         SeatCustomer(player);
 
         if (interactSuccessSound != null) _interactSound = interactSuccessSound;

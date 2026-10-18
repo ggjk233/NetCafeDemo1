@@ -460,11 +460,15 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 1715318f94ef3ad4e8c94155dc6c99b1, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  baseSettings:
+    recoveryTime: 3
+    patienceDecreaseOnKick: 30
   crashSpeedThreshold: 4
   crashForceMultiplier: 1.5
   recoveryTime: 3
   recoveryVelocityThreshold: 1
   kickSound: {fileID: 8300000, guid: 2c5292ba5cf254919a6b9e2b18e04f49, type: 3}
+  patienceDecreaseOnKick: 30
 --- !u!114 &8098547259822155597
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -512,10 +516,17 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7eac812860af79d469ef60ed2ecbdd9b, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  minPlayTime: 6
-  maxPlayTime: 8
+  baseSettings:
+    ValidNeeds: 0100000003000000
+    minPlayTime: 8
+    maxPlayTime: 12
+    maxNeedsCount: 3
+    needProbability: 60
+  ValidNeeds: 0100000003000000
+  minPlayTime: 8
+  maxPlayTime: 12
   maxNeedsCount: 3
-  needProbability: 50
+  needProbability: 60
   currentNeed: 0
   fixIcon: {fileID: 21300000, guid: 5ec927e912359b04db08d1c7ba69c6fc, type: 3}
   currentNeedsCount: 0
@@ -598,10 +609,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   maxPatience: 100
   currentPatience: 100
-  patienceDecreaseOnKick: 30
   patienceIncreaseOnFinishNeed: 20
-  toleranceTime: 10
-  decayRate: 6
+  toleranceTime: 12
+  decayRate: 4
   uiHideDelay: 3
   uiOffset: {x: 0, y: -0.1, z: -1.6}
   barContainer: {fileID: 6121606915448920283}
@@ -610,6 +620,7 @@ MonoBehaviour:
   uiTransform: {fileID: 6681935159450682718}
   slideDuration: 0.5
   hiddenYOffset: -35
+  isLeaving: 0
 --- !u!114 &5139743110357347888
 MonoBehaviour:
   m_ObjectHideFlags: 0

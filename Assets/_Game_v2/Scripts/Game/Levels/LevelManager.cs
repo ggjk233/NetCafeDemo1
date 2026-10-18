@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 public enum LevelState
 {
@@ -28,6 +29,9 @@ public class LevelManager : MonoBehaviour
     // 核心标记：今天是否已经达标？
     public bool isTargetReached = false;
 
+    public GameObject playerObj;
+    public Transform playerSpawnPoint;
+
     // ==========================================
     // 核心全局广播事件 (供 UI 和生成器监听)
     // ==========================================
@@ -46,20 +50,47 @@ public class LevelManager : MonoBehaviour
     // 准备一个静态列表，存放全场所有的金币
     public static List<CoinBehavior> AllActiveCoins = new List<CoinBehavior>();
 
+    public List<string> toastAtLevelStart;
+
+    public AudioClip startSE;
+
+    [Header("书签按钮")]
+    public GameObject pausePanel;
+
     private void OnEnable()
     {
         Spawner.OnSpawnCompleted += HandleTimeOut;
+
+        MapBuilder.OnBuildComplete += InitPlayer;
     }
 
     private void OnDisable()
     {
         Spawner.OnSpawnCompleted -= HandleTimeOut;
+
+        MapBuilder.OnBuildComplete -= InitPlayer;
+    }
+
+    private void InitPlayer()
+    {
+        if (playerObj != null && playerSpawnPoint != null)
+        {
+            GameObject obj = PoolMgr.Instance.GetObj(playerObj);
+            obj.transform.position = playerSpawnPoint.transform.position;
+        }
+        if (toastAtLevelStart.Count > 0)
+        ToastManager.Instance.ShowMessages(toastAtLevelStart);
     }
 
     private void Awake()
     {
-        if (Instance == null) Instance = this;
+        if (Instance == null)
+        {
+            Instance = this;
+        }
         else Destroy(gameObject);
+
+        MoneyManager.Instance.moneyAtLevelStart = MoneyManager.Instance.CurrentMoney;
     }
 
     private void Start()
@@ -83,6 +114,11 @@ public class LevelManager : MonoBehaviour
         timeRemaining = currentLevelData.timeLimit;
         isTargetReached = false;
 
+        if (AudioManager.Instance != null)
+        {
+            AudioManager.Instance.PlayRandomBGM();
+        }
+
         OnPrepPhaseStarted?.Invoke();
         Debug.Log("【关卡管理】准备阶段。按 UI 开始营业...");
     }
@@ -93,6 +129,9 @@ public class LevelManager : MonoBehaviour
         if (currentState != LevelState.Prep) return;
 
         currentState = LevelState.Operating;
+
+        AudioManager.Instance.PlaySFX(startSE);
+
         OnOperatingStarted?.Invoke();
 
         // 游戏一开始，先刷新一下 UI，显示 0/目标值
@@ -192,7 +231,7 @@ public class LevelManager : MonoBehaviour
             PoolMgr.Instance.PushObj(currentCoin.gameObject);
         }
 
-        MoneyManager.Instance.AddMoney(money);
+        //MoneyManager.Instance.AddMoney(money);
         AddMoney(money);
         CheckTargetCondition();
 
@@ -225,6 +264,11 @@ public class LevelManager : MonoBehaviour
     private void HandleSuccess()
     {
         currentState = LevelState.Success;
+
+        UIManager.Instance.successPanel.ShowVictorySettlement();
+        UIManager.Instance.isUIActive = true;
+        Time.timeScale = 0;
+
         OnLevelSuccess?.Invoke();
         Debug.Log("【关卡管理】本日结算：大获成功！进入结算界面...");
 
@@ -248,6 +292,19 @@ public class LevelManager : MonoBehaviour
         {
             Debug.LogWarning("Current level data is not set.");
             return new List<ItemData>();
+        }
+    }
+
+    public void Restart()
+    {
+        SceneTransitionManager.Instance.RestartCurrentLevel();
+    }
+
+    public void ShowPausePanel()
+    {
+        if (pausePanel != null)
+        {
+            pausePanel.SetActive(true);
         }
     }
 }
