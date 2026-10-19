@@ -297,6 +297,15 @@ public class LevelManager : MonoBehaviour
 
     public void Restart()
     {
+        // 遍历场上还没吃到的所有金币
+        for (int i = AllActiveCoins.Count - 1; i >= 0; i--)
+        {
+            CoinBehavior currentCoin = AllActiveCoins[i];
+
+            AllActiveCoins.Remove(currentCoin);
+            PoolMgr.Instance.PushObj(currentCoin.gameObject);
+        }
+
         SceneTransitionManager.Instance.RestartCurrentLevel();
     }
 
