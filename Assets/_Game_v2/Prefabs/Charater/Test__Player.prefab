@@ -203,7 +203,7 @@ CapsuleCollider:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2820601184627046907}
-  m_Material: {fileID: 0}
+  m_Material: {fileID: 13400000, guid: a3c76c56ee0bc8a43888eaff70948013, type: 2}
   m_IncludeLayers:
     serializedVersion: 2
     m_Bits: 0
@@ -281,7 +281,7 @@ MonoBehaviour:
   interactDistance: 1
   interactLayer:
     serializedVersion: 2
-    m_Bits: 2176
+    m_Bits: 10368
   currentTarget: {fileID: 0}
 --- !u!114 &4083857198114341840
 MonoBehaviour:

@@ -21,23 +21,24 @@ MonoBehaviour:
     specialCustomerCount: 0
   - prepTime: 0
     customerCount: 12
-    spawnInterval: 12
+    spawnInterval: 13
     spawnVariance: 2
     timeToNextWave: 16
-    specialCustomerCount: 0
+    specialCustomerCount: 1
   - prepTime: 0
     customerCount: 5
-    spawnInterval: 12
+    spawnInterval: 13
     spawnVariance: 2
     timeToNextWave: 0
-    specialCustomerCount: 0
+    specialCustomerCount: 1
   maxConcurrentCustomers: 10
   targetMoney: 80
   targetCustomers: 12
   maxLives: 3
   timeLimit: 360
   rewardMoney: 0
-  specialCustomerPrefabs: []
+  specialCustomerPrefabs:
+  - {fileID: 3238341775601442235, guid: b09da5e5e6999be4caecebcfa92bd8ad, type: 3}
   availableItems:
   - {fileID: 11400000, guid: 92bb3631996c2364aa57848d75ed162c, type: 2}
   - {fileID: 11400000, guid: e97d0557ad131394180c1976bc942649, type: 2}

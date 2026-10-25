@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 94f28c5df82f7b746829e3c6188021c1, type: 3}
   m_Name: "burger\u6548\u679C1"
   m_EditorClassIdentifier: 
-  effectDuration: 90
+  effectDuration: 150
   arrowScaleMultiplier: 2
   interactToleranceBonus: 25
   effectIcon: {fileID: 21300000, guid: 57f500d7a36aa8445b3612c5f0258864, type: 3}

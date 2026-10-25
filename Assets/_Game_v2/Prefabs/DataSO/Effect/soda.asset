@@ -17,5 +17,5 @@ MonoBehaviour:
   staminaDrainRateAmount: 0
   staminaRegenRateAmount: 10
   staminaRegenDelayAmount: -0.25
-  effectDuration: 20
+  effectDuration: 45
   effectIcon: {fileID: 21300000, guid: 2b06eae75d3b27f4896e90ab342c26c4, type: 3}
